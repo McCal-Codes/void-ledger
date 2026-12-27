@@ -27,6 +27,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --test src/lib/relics/relics.test.ts",
     "smoke": "node scripts/smoke-app.mjs",
     "setup:windows": "powershell -ExecutionPolicy Bypass -File scripts/setup-windows.ps1",
     "start:windows": "powershell -ExecutionPolicy Bypass -File scripts/start-windows.ps1",
