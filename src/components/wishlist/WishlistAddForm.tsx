@@ -149,7 +149,7 @@ export function WishlistAddForm({ onAddItem }: WishlistAddFormProps) {
         <div className="md:col-span-6">
           <button
             type="submit"
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded transition-colors"
+            className="inline-flex min-h-10 items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded transition-colors"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             Add Item

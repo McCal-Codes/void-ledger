@@ -28,7 +28,7 @@ if (-not $npmPath) {
 }
 
 if (-not $nodePath) {
-  Fail "Node.js was not found. Install Node.js 20 or newer, then run scripts\setup-windows.ps1 again."
+  Fail "Node.js was not found. Install Node.js 22.18 or newer, then run scripts\setup-windows.ps1 again."
 }
 
 if (-not $npmPath) {
@@ -36,9 +36,11 @@ if (-not $npmPath) {
 }
 
 $nodeVersionText = & $nodePath --version
-$nodeMajor = [int]($nodeVersionText.TrimStart("v").Split(".")[0])
-if ($nodeMajor -lt 20) {
-  Fail "Void Ledger needs Node.js 20 or newer. Found $nodeVersionText."
+$nodeVersionParts = $nodeVersionText.TrimStart("v").Split(".")
+$nodeMajor = [int]$nodeVersionParts[0]
+$nodeMinor = [int]$nodeVersionParts[1]
+if ($nodeMajor -lt 22 -or ($nodeMajor -eq 22 -and $nodeMinor -lt 18)) {
+  Fail "Void Ledger needs Node.js 22.18 or newer. Found $nodeVersionText."
 }
 
 Write-Host "Void Ledger setup" -ForegroundColor Cyan

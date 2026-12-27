@@ -100,7 +100,7 @@ export function DataHealthCard({ refreshKey = 0 }: { refreshKey?: number }) {
           )}
           <h2 className="text-lg font-semibold text-white">Data Health</h2>
         </div>
-        <Link href="/settings#health" className="text-sm text-cyan-300 transition hover:text-cyan-200">
+        <Link href="/settings#health" className="inline-flex min-h-10 items-center text-sm text-cyan-300 transition hover:text-cyan-200">
           Details
         </Link>
       </div>

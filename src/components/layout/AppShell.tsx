@@ -24,8 +24,8 @@ const NAV_ITEMS: Array<{ href: NavHref; label: string }> = [
 
 function navClassName(active: boolean) {
   return active
-    ? "font-semibold text-white"
-    : "text-zinc-400 transition-colors hover:text-white";
+    ? "inline-flex min-h-10 items-center font-semibold text-white"
+    : "inline-flex min-h-10 items-center text-zinc-400 transition-colors hover:text-white";
 }
 
 export function AppShell({

@@ -1,0 +1,107 @@
+[
+ {
+  "slug": "ballistica_prime_string",
+  "ducats": 45,
+  "gameRef": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBallisticaString",
+  "tags": [
+   "component",
+   "weapon",
+   "prime"
+  ]
+ },
+ {
+  "slug": "burston_prime_receiver",
+  "ducats": 15,
+  "gameRef": "/Lotus/Types/Recipes/Weapons/WeaponParts/BurstonPrimeReceiver",
+  "tags": [
+   "component",
+   "weapon",
+   "prime"
+  ]
+ },
+ {
+  "slug": "vasto_prime_receiver",
+  "ducats": 15,
+  "gameRef": "/Lotus/Types/Recipes/Weapons/WeaponParts/VastoPrimeReceiver",
+  "tags": [
+   "component",
+   "weapon",
+   "prime"
+  ]
+ },
+ {
+  "slug": "braton_prime_barrel",
+  "ducats": 15,
+  "gameRef": "/Lotus/Types/Recipes/Weapons/WeaponParts/BratonPrimeBarrel",
+  "tags": [
+   "component",
+   "weapon",
+   "prime"
+  ]
+ },
+ {
+  "slug": "akstiletto_prime_blueprint",
+  "ducats": 100,
+  "gameRef": "/Lotus/Types/Recipes/Weapons/AkstilettoPrimeBlueprint",
+  "tags": [
+   "weapon",
+   "prime",
+   "secondary",
+   "blueprint"
+  ]
+ },
+ {
+  "slug": "hydroid_prime_systems_blueprint",
+  "ducats": 100,
+  "gameRef": "/Lotus/Types/Recipes/WarframeRecipes/HydroidPrimeSystemsBlueprint",
+  "tags": [
+   "warframe",
+   "component",
+   "blueprint",
+   "prime"
+  ]
+ },
+ {
+  "slug": "saryn_prime_neuroptics_blueprint",
+  "ducats": 45,
+  "gameRef": "/Lotus/Types/Recipes/WarframeRecipes/SarynPrimeHelmetBlueprint",
+  "tags": [
+   "component",
+   "prime",
+   "warframe",
+   "blueprint"
+  ]
+ },
+ {
+  "slug": "vectis_prime_blueprint",
+  "ducats": 45,
+  "gameRef": "/Lotus/Types/Recipes/Weapons/VectisPrimeBlueprint",
+  "tags": [
+   "weapon",
+   "prime",
+   "primary",
+   "blueprint"
+  ]
+ },
+ {
+  "slug": "ballistica_prime_upper_limb",
+  "ducats": 45,
+  "gameRef": "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeBallisticaUpperLimb",
+  "tags": [
+   "component",
+   "weapon",
+   "prime"
+  ]
+ },
+ {
+  "slug": "epitaph_prime_blueprint",
+  "ducats": 15,
+  "gameRef": "/Lotus/Types/Recipes/Weapons/EpitaphPrimeBlueprint",
+  "tags": [
+   "prime",
+   "secondary",
+   "weapon",
+   "blueprint"
+  ]
+ }
+]

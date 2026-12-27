@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { readJsonResponse } from "@/lib/http/json";
+import { summarizeTopOrders, type WarframeMarketTopOrdersResponse } from "@/lib/market/topOrders";
 import type { MarketPrice, MarketPricingIssue } from "@/types/market";
 
 const MARKET_V2_BASE = "https://api.warframe.market/v2";
@@ -59,19 +60,6 @@ type MarketReadResult = {
   };
 };
 
-type WarframeMarketOrder = {
-  platinum?: number;
-  quantity?: number;
-  type?: "sell" | "buy";
-};
-
-type WarframeMarketTopOrdersResponse = {
-  data?: {
-    sell?: WarframeMarketOrder[];
-    buy?: WarframeMarketOrder[];
-  };
-};
-
 class MarketRequestError extends Error {
   constructor(
     message: string,
@@ -108,13 +96,6 @@ export function isUnavailableMarketError(error?: string) {
 
 function isRateLimitError(error?: string) {
   return Boolean(error && (/\b429\b/.test(error) || /too many requests/i.test(error)));
-}
-
-function median(values: number[]) {
-  if (values.length === 0) return 0;
-  const sorted = [...values].sort((left, right) => left - right);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 0 ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle];
 }
 
 function fetchedAtMs(entry?: MarketCacheEntry) {
@@ -332,6 +313,7 @@ async function fetchTopOrders(slug: string, itemName: string): Promise<MarketPri
   const response = await fetch(`${MARKET_V2_BASE}/orders/item/${encodeURIComponent(slug)}/top`, {
     headers: {
       accept: "application/json",
+      "user-agent": "VoidLedger/0.1 (local Warframe planner)",
       language: "en",
       platform: "pc",
     },
@@ -371,26 +353,17 @@ async function fetchTopOrders(slug: string, itemName: string): Promise<MarketPri
     emptyMessage: "Warframe Market top-order response was empty.",
     invalidMessage: "Warframe Market top-order response was not valid JSON.",
   });
-  const sellPrices = (body.data?.sell ?? [])
-    .map((order) => order.platinum)
-    .filter((value): value is number => typeof value === "number" && Number.isFinite(value) && value > 0);
-  const buyPrices = (body.data?.buy ?? [])
-    .map((order) => order.platinum)
-    .filter((value): value is number => typeof value === "number" && Number.isFinite(value) && value > 0);
-
-  const lowestOnlineSell = sellPrices.length > 0 ? Math.min(...sellPrices) : 0;
-  const medianOnlineSell = median(sellPrices);
-  const highestBuyOrder = buyPrices.length > 0 ? Math.max(...buyPrices) : 0;
-  const liquidPlatEstimate = Math.max(highestBuyOrder, lowestOnlineSell);
+  const summary = summarizeTopOrders(body);
 
   return {
     itemName,
     marketUrlName: slug,
-    lowestOnlineSell,
-    medianOnlineSell,
-    highestBuyOrder,
-    liquidPlatEstimate,
-    volume: sellPrices.length + buyPrices.length,
+    lowestOnlineSell: summary.lowestOnlineSell,
+    medianOnlineSell: summary.medianOnlineSell,
+    highestBuyOrder: summary.highestBuyOrder,
+    liquidPlatEstimate: summary.liquidPlatEstimate,
+    volume: summary.volume,
+    sellOrderCount: summary.sellOrderCount,
     source: "warframe-market-v2",
     lastUpdated: new Date(),
   };

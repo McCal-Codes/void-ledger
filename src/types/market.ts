@@ -6,6 +6,8 @@ export type MarketPrice = {
   highestBuyOrder: number;
   liquidPlatEstimate: number;
   volume: number;
+  /** Sell orders behind the prices. Missing on cache entries saved before it was recorded. */
+  sellOrderCount?: number;
   source?: "warframe-market-v2" | "cache" | "unavailable";
   error?: string;
   lastUpdated: Date;

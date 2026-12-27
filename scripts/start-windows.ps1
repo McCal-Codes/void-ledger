@@ -59,7 +59,7 @@ if (-not $npmPath) {
 }
 
 if (-not $npmPath) {
-  Fail "npm was not found. Run scripts\setup-windows.ps1 after installing Node.js 20 or newer."
+  Fail "npm was not found. Run scripts\setup-windows.ps1 after installing Node.js 22.18 or newer."
 }
 
 if (-not (Test-Path (Join-Path $ProjectRoot "node_modules"))) {

@@ -27,6 +27,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --test src/lib/relics/relics.test.ts",
     "smoke": "node scripts/smoke-app.mjs",
     "setup:windows": "powershell -ExecutionPolicy Bypass -File scripts/setup-windows.ps1",
     "start:windows": "powershell -ExecutionPolicy Bypass -File scripts/start-windows.ps1",
@@ -46,9 +47,12 @@
     "zod": "^4.4.3",
     "zustand": "^5.0.13"
   },
+  "engines": {
+    "node": ">=22.18"
+  },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

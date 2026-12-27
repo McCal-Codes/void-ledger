@@ -5,7 +5,9 @@ import Link from "next/link";
 import { Database, RefreshCw, Search } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { RelicInventoryTable } from "@/components/relics/RelicInventoryTable";
+import { CrackNowPanel, DataFreshnessPanel, LastRelicPanel } from "@/components/relics/RelicPlannerPanels";
 import { fetchJson } from "@/lib/http/json";
+import { useRelicPlanner } from "@/lib/relics/useRelicPlanner";
 import type { AccountInventoryItem, AccountInventoryStatus } from "@/types/account";
 import type { Relic } from "@/types/relic";
 
@@ -25,6 +27,7 @@ export default function RelicsClientPage({
   const [refinement, setRefinement] = useState<"All" | Relic["refinement"]>("All");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const planner = useRelicPlanner();
 
   async function refreshRelics() {
     setIsRefreshing(true);
@@ -38,6 +41,8 @@ export default function RelicsClientPage({
           invalidMessage: "Account inventory response was not valid JSON.",
         })
       );
+      // Crack now and the value columns come from the planner, so reload it with the new snapshot.
+      await planner.load();
     } catch (refreshError) {
       setError(refreshError instanceof Error ? refreshError.message : "Unable to refresh relic inventory");
     } finally {
@@ -46,6 +51,10 @@ export default function RelicsClientPage({
   }
 
   const relics = useMemo(() => buildAccountRelics(status.items ?? []), [status.items]);
+  const values = useMemo(
+    () => new Map((planner.prices?.owned ?? []).map((relic) => [relic.name.toLowerCase(), relic])),
+    [planner.prices]
+  );
   const filteredRelics = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
 
@@ -65,6 +74,8 @@ export default function RelicsClientPage({
     .filter((relic) => relic.refinement === "Radiant")
     .reduce((sum, relic) => sum + relic.quantity, 0);
   const latestAge = formatAge(status.ageSeconds);
+  // The age shown beside Crack now must be the snapshot its relic counts came from.
+  const plannerSnapshotAt = planner.prices?.account?.receivedAt ?? status.receivedAt;
 
   return (
     <AppShell activeHref="/relics">
@@ -72,6 +83,10 @@ export default function RelicsClientPage({
           <h2 className="mb-2 text-3xl font-bold text-white">Relic Inventory</h2>
           <p className="text-zinc-400">Real relic collection from your latest account inventory snapshot.</p>
         </div>
+
+        <LastRelicPanel planner={planner} />
+        <CrackNowPanel planner={planner} snapshotReceivedAt={plannerSnapshotAt} />
+        <DataFreshnessPanel planner={planner} snapshotReceivedAt={plannerSnapshotAt} />
 
         <section className="mb-6 rounded-lg border border-zinc-800 bg-zinc-900 p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -88,7 +103,7 @@ export default function RelicsClientPage({
               type="button"
               onClick={() => void refreshRelics()}
               disabled={isRefreshing}
-              className="inline-flex items-center justify-center gap-2 rounded border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-100 transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-100 transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
               Refresh
@@ -139,7 +154,7 @@ export default function RelicsClientPage({
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     placeholder="Search relics"
-                    className="w-full rounded border border-zinc-700 bg-zinc-950 py-2 pl-9 pr-3 text-sm text-white outline-none transition focus:border-cyan-500"
+                    className="min-h-10 w-full rounded border border-zinc-700 bg-zinc-950 py-2 pl-9 pr-3 text-sm text-white outline-none transition focus:border-cyan-500"
                   />
                 </label>
                 <label>
@@ -147,7 +162,7 @@ export default function RelicsClientPage({
                   <select
                     value={era}
                     onChange={(event) => setEra(event.target.value as "All" | Relic["era"])}
-                    className="w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none transition focus:border-cyan-500"
+                    className="min-h-10 w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none transition focus:border-cyan-500"
                   >
                     <option value="All">All eras</option>
                     {ERAS.map((option) => (
@@ -164,7 +179,7 @@ export default function RelicsClientPage({
                     onChange={(event) =>
                       setRefinement(event.target.value as "All" | Relic["refinement"])
                     }
-                    className="w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none transition focus:border-cyan-500"
+                    className="min-h-10 w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none transition focus:border-cyan-500"
                   >
                     <option value="All">All refinements</option>
                     {REFINEMENTS.map((option) => (
@@ -179,7 +194,7 @@ export default function RelicsClientPage({
           )}
         </section>
 
-        <RelicInventoryTable relics={filteredRelics} />
+        <RelicInventoryTable relics={filteredRelics} values={values} />
     </AppShell>
   );
 }

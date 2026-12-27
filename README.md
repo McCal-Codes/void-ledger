@@ -2,11 +2,15 @@
 
 [![CI](https://github.com/McCal-Codes/void-ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/McCal-Codes/void-ledger/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](package.json)
+[![Node](https://img.shields.io/badge/node-%3E%3D22.18-brightgreen)](package.json)
 
 Void Ledger is a local-first Warframe planning app for TennoCon Baro preparation. It combines wishlist planning, live fissures, Baro status, Prime-part ducat decisions, market pricing, and account inventory snapshots from local sources.
 
 Void Ledger is **not** a hosted account service. Each copy runs on your Windows machine, stores planning state in your browser (`localStorage`), and stores imported account snapshots under the local `.void-ledger` folder (gitignored, never uploaded).
+
+## Display-only rule
+
+Void Ledger is display-only. It never reads or writes Warframe's memory, never injects into or hooks the game, and never sends input to it. Its data comes only from public APIs, local files (the AlecaFrame cache and `EE.log`, both read-only), and what you enter yourself.
 
 ## Disclaimer
 
@@ -23,7 +27,7 @@ Void Ledger is a **fan-made tool** and is **not** officially affiliated with Dig
 Requirements:
 
 - Windows PowerShell
-- Node.js 20 or newer, with npm available
+- Node.js 22.18 or newer, with npm available (`npm test` runs TypeScript directly, which older Node cannot)
 - AlecaFrame installed only if you want real account inventory import
 
 From the Void Ledger folder:
@@ -101,6 +105,8 @@ The package excludes `.void-ledger`, `.next`, `node_modules`, local agent/toolin
 - Account snapshot status/restore: `GET/POST/DELETE /api/overwolf/inventory`
 - Live world state: `GET /api/world-state`
 - Active fissures: `GET /api/fissures`
+- Relic drop tables and expected value: `GET /api/relic-prices` (owned relics; add `?relic=<name or game path>` for one relic, `POST /api/relic-prices?refresh=drops|prices|all` to refresh; refresh is POST-only and refuses cross-site requests). Drop data is cached in `.void-ledger/relic-drop-data.json` and refreshed daily.
+- Relic watcher: `GET /api/relic-watch` reads only the last 4 MB of `%LOCALAPPDATA%\Warframe\EE.log` (read-only) and returns parsed fields only. Set `VOID_LEDGER_EE_LOG` to another path, for example a Proton prefix.
 - Baro status: `GET /api/baro`
 - Baro recommendation sheet: `GET /api/baro-compendium`
 - Prime-part analysis and market data: `GET /api/prime-parts?market=1`
@@ -114,7 +120,9 @@ After changing live-data, account-data, or portable startup code, verify:
 
 ```bash
 npm run lint
+npm test
 npm run build
+npm test
 npm run smoke -- --base-url http://127.0.0.1:3000
 ```
 

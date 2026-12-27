@@ -101,7 +101,7 @@ export function GoogleSheetSyncPanel() {
           href={SHEET_URL}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-2 text-sm text-blue-400 hover:text-blue-300"
+          className="inline-flex min-h-10 items-center gap-2 text-sm text-blue-400 hover:text-blue-300"
         >
           <ExternalLink className="w-4 h-4" aria-hidden="true" />
           Open Sheet

@@ -302,7 +302,7 @@ function CatalogAction({
             accountOwnedCount: ownedCount,
           })
         }
-        className="inline-flex shrink-0 items-center gap-1 rounded bg-zinc-800 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-700"
+        className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded bg-zinc-800 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-700"
       >
         <Plus className="h-4 w-4" aria-hidden="true" />
         Want
@@ -314,7 +314,7 @@ function CatalogAction({
     <button
       type="button"
       onClick={() => onAddItem(toWishlistItem(item, ownedCount))}
-      className="inline-flex shrink-0 items-center gap-1 rounded bg-blue-600 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-500"
+      className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded bg-blue-600 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-500"
     >
       <Plus className="h-4 w-4" aria-hidden="true" />
       Add

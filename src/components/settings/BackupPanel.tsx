@@ -378,12 +378,12 @@ export function BackupPanel({ onAccountStatusRefresh }: BackupPanelProps) {
           <Upload className="h-4 w-4" aria-hidden="true" />
           Restore JSON
         </button>
-        <label className="inline-flex items-center justify-center gap-2 rounded border border-zinc-800 bg-black/30 px-4 py-2 text-sm text-zinc-300">
+        <label className="inline-flex min-h-10 items-center justify-center gap-2 rounded border border-zinc-800 bg-black/30 px-4 py-2 text-sm text-zinc-300">
           <input
             type="checkbox"
             checked={restoreAccountSnapshot}
             onChange={(event) => setRestoreAccountSnapshot(event.target.checked)}
-            className="h-4 w-4 accent-cyan-400"
+            className="h-5 w-5 accent-cyan-400"
           />
           Account snapshot
         </label>

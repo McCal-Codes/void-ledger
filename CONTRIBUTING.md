@@ -7,7 +7,7 @@ tool for Warframe Baro planning; keep changes focused and practical.
 
 Requirements:
 
-- Node.js 20 or newer
+- Node.js 22.18 or newer
 - npm
 - Windows (for PowerShell scripts and AlecaFrame import testing)
 
@@ -26,7 +26,9 @@ Run these checks locally:
 
 ```bash
 npm run lint
+npm test
 npm run build
+npm test
 ```
 
 If you changed live-data, account-import, or startup code, also run the smoke
