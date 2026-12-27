@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/McCal-Codes/void-ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/McCal-Codes/void-ledger/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](package.json)
+[![Node](https://img.shields.io/badge/node-%3E%3D22.18-brightgreen)](package.json)
 
 Void Ledger is a local-first Warframe planning app for TennoCon Baro preparation. It combines wishlist planning, live fissures, Baro status, Prime-part ducat decisions, market pricing, and account inventory snapshots from local sources.
 
@@ -27,7 +27,7 @@ Void Ledger is a **fan-made tool** and is **not** officially affiliated with Dig
 Requirements:
 
 - Windows PowerShell
-- Node.js 20 or newer, with npm available
+- Node.js 22.18 or newer, with npm available (`npm test` runs TypeScript directly, which older Node cannot)
 - AlecaFrame installed only if you want real account inventory import
 
 From the Void Ledger folder:
@@ -120,6 +120,7 @@ After changing live-data, account-data, or portable startup code, verify:
 
 ```bash
 npm run lint
+npm test
 npm run build
 npm test
 npm run smoke -- --base-url http://127.0.0.1:3000

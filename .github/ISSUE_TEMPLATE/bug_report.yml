@@ -29,6 +29,6 @@ body:
     id: environment
     attributes:
       label: Environment
-      placeholder: Windows 11, Node 20.x
+      placeholder: Windows 11, Node 22.x
     validations:
       required: true
