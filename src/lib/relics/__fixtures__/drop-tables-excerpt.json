@@ -1,0 +1,32 @@
+[
+  {
+    "place": "Mercury/Apollodorus (<b>Survival</b>), Rotation A",
+    "item": "2,000 Credits Cache",
+    "rarity": "Common",
+    "chance": 50
+  },
+  {
+    "place": "Mercury/Apollodorus (<b>Survival</b>), Rotation B",
+    "item": "Lith A14 Relic",
+    "rarity": "Rare",
+    "chance": 7.69
+  },
+  {
+    "place": "Mars/Tyana Pass (<b>Defense</b>), Rotation C",
+    "item": "Axi K14 Relic",
+    "rarity": "Rare",
+    "chance": 7.32
+  },
+  {
+    "place": "Kuva Siphon",
+    "item": "Requiem Eterna Relic",
+    "rarity": "Common",
+    "chance": 50
+  },
+  {
+    "place": "Steel Meridian, Valiant",
+    "item": "Syndicate Relic Pack (3 X Random Void Relics)",
+    "rarity": "Common",
+    "chance": 100
+  }
+]

@@ -3,7 +3,13 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { summarizeTopOrders, type WarframeMarketTopOrdersResponse } from "../market/topOrders.ts";
 import { buildCrackNow, formatTimeLeft, type OwnedRelicValue } from "./crackNow.ts";
-import { compactRelicDrops, findRelic, indexRelicDrops, storePathToUniqueName } from "./dropData.ts";
+import {
+  compactRelicDrops,
+  droppingRelicsFromDropTables,
+  findRelic,
+  indexRelicDrops,
+  storePathToUniqueName,
+} from "./dropData.ts";
 import { parseEeLogTail } from "./eeLog.ts";
 import { computeRelicValue } from "./relicValue.ts";
 import type { RelicPriceInfo } from "./types.ts";
@@ -22,6 +28,7 @@ const data = compactRelicDrops(rawRelics, rawItems, {
   itemsSource: "fixture",
 });
 const index = indexRelicDrops(data);
+const dropRows = JSON.parse(fixture("drop-tables-excerpt.json"));
 
 function lookupFromFixtures(slug: string): RelicPriceInfo | null {
   const top = tops[slug];
@@ -40,6 +47,26 @@ test("drop data keeps all four refinements of a relic with six rewards", () => {
   assert.deepEqual(neo.map((relic) => relic.refinement).toSorted(), ["Exceptional", "Flawless", "Intact", "Radiant"]);
   for (const relic of neo) assert.equal(relic.rewards.length, 6);
   assert.equal(neo[0].vaulted, true);
+});
+
+test("only Lith, Meso, Neo and Axi relics in the drop tables count as dropping", () => {
+  const dropping = droppingRelicsFromDropTables(dropRows);
+  assert.deepEqual([...dropping].toSorted(), ["Axi K14", "Lith A14"]);
+});
+
+test("vaulted follows the drop tables when they are given, and the source flag otherwise", () => {
+  const meta = { fetchedAt: "2026-12-27T12:00:00.000Z", relicsSource: "fixture", itemsSource: "fixture" };
+  const fromTables = compactRelicDrops(rawRelics, rawItems, { ...meta, vaultedSource: "tables" }, droppingRelicsFromDropTables(dropRows));
+  // Neither Lith A1 nor Neo H5 is in the real excerpt, so both are vaulted.
+  assert.ok(fromTables.relics.every((relic) => relic.vaulted));
+  assert.equal(fromTables.sources.vaulted, "tables");
+
+  // A relic the tables list is not vaulted, whatever the source flag says (the source marks Neo H5 vaulted).
+  const listed = compactRelicDrops(rawRelics, rawItems, meta, new Set(["Neo H5"]));
+  for (const relic of listed.relics) assert.equal(relic.vaulted, !relic.name.startsWith("Neo H5 "));
+
+  assert.equal(data.sources.vaulted, "fixture");
+  assert.equal(data.version, 2);
 });
 
 test("rarity comes from the Intact table, not the source label", () => {

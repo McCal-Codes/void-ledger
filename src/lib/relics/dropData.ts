@@ -20,9 +20,27 @@ export type RawRelic = {
   rewards?: RawRelicReward[];
 };
 export type RawMarketItem = { slug?: string; ducats?: number };
+/** One row of the official drop tables as parsed by WFCD (drops.warframestat.us `all.slim.json`). */
+export type RawDropRow = { place?: string; item?: string };
 
 const RELIC_NAME = /^(Lith|Meso|Neo|Axi) ([A-Z]\d+) (Intact|Exceptional|Flawless|Radiant)$/;
 const STORE_PREFIX = "/Lotus/StoreItems";
+
+const DROP_TABLE_RELIC = /^(Lith|Meso|Neo|Axi) ([A-Z]\d+) Relic$/;
+
+/**
+ * Relics that some mission, bounty or other reward table drops right now, as "Era Code" (for example "Lith A14").
+ * A relic missing from every drop table is vaulted. The WFCD Relics.json `vaulted` flag lags behind new Primes and
+ * Prime Legends, so this list decides instead when it is available.
+ */
+export function droppingRelicsFromDropTables(rows: RawDropRow[]) {
+  const dropping = new Set<string>();
+  for (const row of rows) {
+    const match = typeof row.item === "string" ? DROP_TABLE_RELIC.exec(row.item.trim()) : null;
+    if (match) dropping.add(`${match[1]} ${match[2]}`);
+  }
+  return dropping;
+}
 
 export function parseRelicName(name: string) {
   const match = RELIC_NAME.exec(name.trim());
@@ -64,7 +82,9 @@ function readReward(raw: RawRelicReward): Omit<RelicDropReward, "rarity"> | null
 export function compactRelicDrops(
   rawRelics: RawRelic[],
   rawMarketItems: RawMarketItem[],
-  meta: { fetchedAt: string; relicsSource: string; itemsSource: string }
+  meta: { fetchedAt: string; relicsSource: string; itemsSource: string; vaultedSource?: string },
+  /** From `droppingRelicsFromDropTables`. Without it, the relic source's own `vaulted` flag is used. */
+  droppingRelics?: Set<string>
 ): RelicDropData {
   const rarityByGroup = new Map<string, Map<string, DropRarity>>();
   const parsed: { raw: RawRelic; info: NonNullable<ReturnType<typeof parseRelicName>>; rewards: Omit<RelicDropReward, "rarity">[] }[] = [];
@@ -100,15 +120,19 @@ export function compactRelicDrops(
       era: info.era,
       code: info.code,
       refinement: info.refinement,
-      vaulted: raw.vaulted === true,
+      vaulted: droppingRelics ? !droppingRelics.has(`${info.era} ${info.code}`) : raw.vaulted === true,
       rewards: withRarity,
     };
   });
 
   return {
-    version: 1,
+    version: 2,
     fetchedAt: meta.fetchedAt,
-    sources: { relics: meta.relicsSource, items: meta.itemsSource },
+    sources: {
+      relics: meta.relicsSource,
+      items: meta.itemsSource,
+      vaulted: droppingRelics ? (meta.vaultedSource ?? "drop tables") : meta.relicsSource,
+    },
     ducats,
     relics,
   };
