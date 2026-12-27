@@ -74,10 +74,15 @@ export function useRelicPlanner() {
   const [watch, setWatch] = useState<RelicWatchResponse | null>(null);
   const [picked, setPicked] = useState<RelicValue | null>(null);
   const pickedKey = useRef<string | null>(null);
+  /** The relic EE.log last showed, so a price refresh also covers it when it is not in the snapshot. */
+  const watchedKey = useRef<string | null>(null);
 
   const runLoad = useCallback(async (refresh?: "drops" | "prices") => {
     try {
-      const query = refresh ? `?refresh=${refresh}` : "";
+      const watched = refresh ? watchedKey.current : null;
+      const query = refresh
+        ? `?refresh=${refresh}${watched ? `&relic=${encodeURIComponent(watched)}` : ""}`
+        : "";
       const data = await fetchJson<RelicPricesResponse>(
         `/api/relic-prices${query}`,
         refresh ? { method: "POST" } : undefined,
@@ -85,6 +90,7 @@ export function useRelicPlanner() {
       );
       setPrices(data);
       setPricesError(null);
+      if (data.selected) setPicked(data.selected);
     } catch (error) {
       setPricesError(error instanceof Error ? error.message : "Relic prices failed.");
     } finally {
@@ -143,14 +149,21 @@ export function useRelicPlanner() {
         if (cancelled) return;
         setWatch(data);
         const key = data.lastRelic?.uniqueName ?? null;
+        watchedKey.current = key;
         if (key && key !== pickedKey.current) {
-          pickedKey.current = key;
-          const detail = await fetchJson<RelicPricesResponse>(
-            `/api/relic-prices?owned=0&relic=${encodeURIComponent(key)}`,
-            { cache: "no-store" },
-            messages("Relic detail")
-          );
-          if (!cancelled) setPicked(detail.selected);
+          try {
+            const detail = await fetchJson<RelicPricesResponse>(
+              `/api/relic-prices?owned=0&relic=${encodeURIComponent(key)}`,
+              { cache: "no-store" },
+              messages("Relic detail")
+            );
+            if (cancelled) return;
+            // Recorded only after a successful load, so a failed request is retried on the next poll.
+            pickedKey.current = key;
+            setPicked(detail.selected);
+          } catch {
+            // Keep the watch result; the detail request runs again on the next poll.
+          }
         }
       } catch {
         if (!cancelled) setWatch(null);

@@ -41,6 +41,8 @@ export default function RelicsClientPage({
           invalidMessage: "Account inventory response was not valid JSON.",
         })
       );
+      // Crack now and the value columns come from the planner, so reload it with the new snapshot.
+      await planner.load();
     } catch (refreshError) {
       setError(refreshError instanceof Error ? refreshError.message : "Unable to refresh relic inventory");
     } finally {
@@ -72,6 +74,8 @@ export default function RelicsClientPage({
     .filter((relic) => relic.refinement === "Radiant")
     .reduce((sum, relic) => sum + relic.quantity, 0);
   const latestAge = formatAge(status.ageSeconds);
+  // The age shown beside Crack now must be the snapshot its relic counts came from.
+  const plannerSnapshotAt = planner.prices?.account?.receivedAt ?? status.receivedAt;
 
   return (
     <AppShell activeHref="/relics">
@@ -81,8 +85,8 @@ export default function RelicsClientPage({
         </div>
 
         <LastRelicPanel planner={planner} />
-        <CrackNowPanel planner={planner} snapshotReceivedAt={status.receivedAt} />
-        <DataFreshnessPanel planner={planner} snapshotReceivedAt={status.receivedAt} />
+        <CrackNowPanel planner={planner} snapshotReceivedAt={plannerSnapshotAt} />
+        <DataFreshnessPanel planner={planner} snapshotReceivedAt={plannerSnapshotAt} />
 
         <section className="mb-6 rounded-lg border border-zinc-800 bg-zinc-900 p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
