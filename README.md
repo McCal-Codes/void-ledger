@@ -45,6 +45,26 @@ To stop the hidden local server started by the script:
 scripts\stop-windows.ps1
 ```
 
+### Desktop app
+
+Void Ledger can also run as its own Windows app, in a window with its own icon instead of a browser tab. After `setup-windows.ps1`:
+
+```powershell
+npm run desktop
+```
+
+To add a **Void Ledger** entry to the Start menu (it can then be pinned to Start or the taskbar):
+
+```powershell
+npm run desktop:shortcut
+```
+
+The desktop app starts the same local server on `http://127.0.0.1:3000`, so other devices (a Steam Deck through a tunnel, for example) still reach it while the window is open. If Void Ledger is already running from `start-windows.ps1`, the window shows that copy and leaves it running when closed. Otherwise the server stops with the window. Set `VOID_LEDGER_PORT` to use another port. Links to other sites open in your default browser.
+
+Planning state saved in a browser (wishlist, resource settings) stays in that browser. To bring it into the desktop app, save a JSON Backup in the browser and restore it in the app (Settings, Backup). Imported account data lives in `.void-ledger` and is shared.
+
+The first `npm run desktop` downloads Electron's runtime (about 100 MB) if it is missing.
+
 If you only want the developer commands:
 
 ```bash
