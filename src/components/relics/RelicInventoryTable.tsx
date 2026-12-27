@@ -8,10 +8,18 @@ import { memo } from "react";
 
 interface RelicInventoryTableProps {
   relics: Relic[];
+  /** Expected value by lowercase relic name, from /api/relic-prices. */
+  values?: Map<string, { expectedPlatinum: number | null; expectedDucats: number | null }>;
   onToggleOwned?: (id: string) => void;
 }
 
-export const RelicInventoryTable = memo(function RelicInventoryTable({ relics, onToggleOwned }: RelicInventoryTableProps) {
+function formatValue(value: number | null | undefined, suffix = "") {
+  if (value === undefined) return "Loading";
+  if (value === null) return "No price";
+  return `${value.toLocaleString(undefined, { maximumFractionDigits: 1 })}${suffix}`;
+}
+
+export const RelicInventoryTable = memo(function RelicInventoryTable({ relics, values, onToggleOwned }: RelicInventoryTableProps) {
   const getEraColor = (era: string) => {
     switch (era) {
       case "Lith":
@@ -32,7 +40,7 @@ export const RelicInventoryTable = memo(function RelicInventoryTable({ relics, o
   return (
     <div className="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900" role="table" aria-label="Relic inventory">
       <div className="overflow-x-auto">
-      <table className="w-full min-w-[820px]">
+      <table className="w-full min-w-[720px]">
         <thead className="bg-zinc-800">
           <tr>
             <th className="px-4 py-3 text-left text-xs font-medium text-zinc-400 uppercase tracking-wider">
@@ -50,8 +58,11 @@ export const RelicInventoryTable = memo(function RelicInventoryTable({ relics, o
             <th className="px-4 py-3 text-left text-xs font-medium text-zinc-400 uppercase tracking-wider">
               Refinement
             </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-zinc-400 uppercase tracking-wider">
-              Source Type
+            <th className="px-4 py-3 text-right text-xs font-medium text-zinc-400 uppercase tracking-wider">
+              Plat
+            </th>
+            <th className="px-4 py-3 text-right text-xs font-medium text-zinc-400 uppercase tracking-wider">
+              Ducats
             </th>
           </tr>
         </thead>
@@ -85,7 +96,7 @@ export const RelicInventoryTable = memo(function RelicInventoryTable({ relics, o
                     category="Relic"
                     size="sm"
                   />
-                  <span className="truncate font-medium">{relic.name}</span>
+                  <span className="truncate font-medium" title={relic.sourceType}>{relic.name}</span>
                 </div>
               </td>
               <td className="px-4 py-4 whitespace-nowrap text-sm font-semibold text-white">
@@ -99,14 +110,17 @@ export const RelicInventoryTable = memo(function RelicInventoryTable({ relics, o
               <td className="px-4 py-4 whitespace-nowrap text-sm text-zinc-400">
                 {relic.refinement}
               </td>
-              <td className="max-w-[360px] truncate px-4 py-4 text-xs text-zinc-500">
-                {relic.sourceType ?? relic.recommendedAction}
+              <td className="px-4 py-4 whitespace-nowrap text-right text-sm tabular-nums text-yellow-200">
+                {formatValue(values?.get(relic.name.toLowerCase())?.expectedPlatinum, "p")}
+              </td>
+              <td className="px-4 py-4 whitespace-nowrap text-right text-sm tabular-nums text-zinc-300">
+                {formatValue(values?.get(relic.name.toLowerCase())?.expectedDucats)}
               </td>
             </tr>
           ))}
           {relics.length === 0 && (
             <tr>
-              <td className="px-4 py-8 text-center text-sm text-zinc-500" colSpan={6}>
+              <td className="px-4 py-8 text-center text-sm text-zinc-500" colSpan={7}>
                 No relics match the current filters.
               </td>
             </tr>
