@@ -2,8 +2,11 @@ import { open, stat } from "node:fs/promises";
 import path from "node:path";
 import { isGameProbablyRunning, parseEeLogTail, type EeLogRelicState } from "./eeLog";
 
-/** Only the end of the log is read; it can grow past 100 MB. */
-export const EE_LOG_TAIL_BYTES = 256 * 1024;
+/**
+ * Only the end of the log is read; it can grow past 100 MB. A 25-minute session wrote about 2.5 MB, and the relic
+ * line comes before the mission, so 4 MB usually still holds it.
+ */
+export const EE_LOG_TAIL_BYTES = 4 * 1024 * 1024;
 
 export type EeLogReadResult =
   | { found: false; source: "env" | "default" | "none"; reason: string }

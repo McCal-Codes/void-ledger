@@ -19,6 +19,8 @@ export type EeLogRelicState = {
 };
 
 const LINE_TIME = /^(\d+(?:\.\d+)?)\s/;
+/** Log times back under this, after being well past it, mean a fresh game session. */
+const RESTART_MAX_SECONDS = 60;
 const RELIC_PICKED =
   /Script \[Info\]: ThemedDetailedPurchaseDialog\.lua: PopulateInfo->(\/Lotus\/StoreItems\/Types\/Game\/Projections\/[A-Za-z0-9_]+)\s*$/;
 const TIMER_OPENED = /Script \[Info\]: ProjectionsCountdown\.lua: Initialize timer nil\t(\d+)\s*$/;
@@ -50,15 +52,18 @@ export function parseEeLogTail(text: string, { startsMidLine = false }: { starts
     const seconds = time ? Number(time[1]) : null;
 
     if (seconds !== null) {
-      // A lower time than before means the game restarted inside this tail; start over.
-      if (state.latestLogSeconds !== null && seconds < state.latestLogSeconds - 1) {
+      // Warframe writes some network lines late, so times step back a few seconds now and then (seen in a real
+      // log: 1515.97 then 1509.32). Only a jump back into the first minute means the game restarted in this tail.
+      if (state.latestLogSeconds !== null && seconds < RESTART_MAX_SECONDS && seconds < state.latestLogSeconds - RESTART_MAX_SECONDS) {
         state.lastRelicStorePath = null;
         state.lastRelicAtLogSeconds = null;
         state.relicTimerOpen = false;
         state.relicTimerSeconds = null;
         state.relicTimerChangedAtLogSeconds = null;
+        state.latestLogSeconds = seconds;
+      } else {
+        state.latestLogSeconds = Math.max(state.latestLogSeconds ?? seconds, seconds);
       }
-      state.latestLogSeconds = seconds;
     }
 
     const picked = RELIC_PICKED.exec(line);

@@ -152,6 +152,21 @@ test("EE.log ignores unknown lines and a game restart resets the state", () => {
   assert.equal(parseEeLogTail("1.000 Script [Info]: ProjectionsCountdown.lua: Initialize timer nil 15").relicTimerOpen, false);
 });
 
+test("EE.log keeps the relic when late network lines step the time back (real log pattern)", () => {
+  const text = [
+    "962.571 Script [Info]: ThemedDetailedPurchaseDialog.lua: PopulateInfo->/Lotus/StoreItems/Types/Game/Projections/T3VoidProjectionSevagothHydroidVaultBBronze",
+    "1515.969 Game [Info]: Sending continue dialogue to host with answer 1.",
+    "1515.969 Game [Info]: Sent!",
+    "1509.319 Net [Info]: 1511.984 Net [Info]: 1513.955 Net [Info]: IRC out",
+    "1542.170 Sys [Info]: later line",
+    "1530.054 Net [Info]: 1532.803 Net [Info]: IRC out",
+    "",
+  ].join("\n");
+  const state = parseEeLogTail(text);
+  assert.equal(state.lastRelicStorePath, "/Lotus/StoreItems/Types/Game/Projections/T3VoidProjectionSevagothHydroidVaultBBronze");
+  assert.equal(state.latestLogSeconds, 1542.17);
+});
+
 test("crack now lists owned relics with an active fissure, best value first, and skips expired ones", () => {
   const now = new Date("2026-12-26T12:00:00Z").getTime();
   const make = (name: string, platinum: number | null, quantity = 1): OwnedRelicValue => {
