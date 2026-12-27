@@ -8,6 +8,7 @@
     "type": "git",
     "url": "https://github.com/McCal-Codes/void-ledger.git"
   },
+  "main": "electron/main.cjs",
   "homepage": "https://github.com/McCal-Codes/void-ledger#readme",
   "bugs": {
     "url": "https://github.com/McCal-Codes/void-ledger/issues"
@@ -29,6 +30,8 @@
     "lint": "eslint",
     "test": "node --test src/lib/relics/relics.test.ts",
     "smoke": "node scripts/smoke-app.mjs",
+    "desktop": "electron .",
+    "desktop:shortcut": "electron . --create-shortcut",
     "setup:windows": "powershell -ExecutionPolicy Bypass -File scripts/setup-windows.ps1",
     "start:windows": "powershell -ExecutionPolicy Bypass -File scripts/start-windows.ps1",
     "stop:windows": "powershell -ExecutionPolicy Bypass -File scripts/stop-windows.ps1",
@@ -55,6 +58,7 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "electron": "^45.8.2",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
     "tailwindcss": "^4",
