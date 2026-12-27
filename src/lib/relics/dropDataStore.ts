@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { compactRelicDrops, type RawMarketItem, type RawRelic } from "./dropData";
+import { compactRelicDrops, droppingRelicsFromDropTables, type RawDropRow, type RawMarketItem, type RawRelic } from "./dropData";
 import type { RelicDropData } from "./types";
 
 const DATA_DIR = path.join(process.cwd(), ".void-ledger");
@@ -8,6 +8,9 @@ export const DROP_DATA_PATH = path.join(DATA_DIR, "relic-drop-data.json");
 
 const RELICS_URL = "https://raw.githubusercontent.com/WFCD/warframe-items/master/data/json/Relics.json";
 const MARKET_ITEMS_URL = "https://api.warframe.market/v2/items";
+/** Every row of the official drop tables (missions, bounties, other rewards), parsed by WFCD. About 5 MB. */
+const DROP_TABLES_URL = "https://drops.warframestat.us/data/all.slim.json";
+const DROP_TABLES_SOURCE = "official drop tables (drops.warframestat.us)";
 export const DROP_DATA_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 // warframe.market answers 403 to Node's default user agent.
 export const USER_AGENT = "VoidLedger/0.1 (local Warframe planner)";
@@ -38,7 +41,8 @@ function ageSecondsFrom(fetchedAt: string | null) {
 export async function readDropDataCache(): Promise<RelicDropData | null> {
   try {
     const parsed = JSON.parse(await readFile(DROP_DATA_PATH, "utf8")) as Partial<RelicDropData>;
-    if (parsed.version !== 1 || !Array.isArray(parsed.relics) || typeof parsed.fetchedAt !== "string") return null;
+    // Version 1 caches carry the lagging WFCD vaulted flags, so they are dropped and downloaded again.
+    if (parsed.version !== 2 || !Array.isArray(parsed.relics) || typeof parsed.fetchedAt !== "string") return null;
     return parsed as RelicDropData;
   } catch {
     return null;
@@ -65,19 +69,29 @@ async function fetchJsonWithTimeout<T>(url: string, headers: Record<string, stri
 }
 
 async function downloadDropData(): Promise<RelicDropData> {
-  const [relics, items] = await Promise.all([
+  const [relics, items, dropRows] = await Promise.all([
     fetchJsonWithTimeout<RawRelic[]>(RELICS_URL),
     fetchJsonWithTimeout<{ data?: RawMarketItem[] }>(MARKET_ITEMS_URL, { language: "en", platform: "pc" }),
+    // Optional: without the drop tables the relic source's own vaulted flags are used.
+    fetchJsonWithTimeout<RawDropRow[]>(DROP_TABLES_URL).catch(() => null),
   ]);
   if (!Array.isArray(relics) || !Array.isArray(items.data)) {
     throw new Error("Relic drop sources returned an unexpected shape.");
   }
+  const dropping = Array.isArray(dropRows) ? droppingRelicsFromDropTables(dropRows) : null;
 
-  const data = compactRelicDrops(relics, items.data, {
-    fetchedAt: new Date().toISOString(),
-    relicsSource: "WFCD warframe-items Relics.json",
-    itemsSource: "warframe.market v2 items",
-  });
+  const data = compactRelicDrops(
+    relics,
+    items.data,
+    {
+      fetchedAt: new Date().toISOString(),
+      relicsSource: "WFCD warframe-items Relics.json",
+      itemsSource: "warframe.market v2 items",
+      vaultedSource: DROP_TABLES_SOURCE,
+    },
+    // An empty list means the tables changed shape, not that every relic is vaulted.
+    dropping && dropping.size > 0 ? dropping : undefined
+  );
   if (data.relics.length === 0) throw new Error("Relic drop sources contained no relics.");
 
   await mkdir(DATA_DIR, { recursive: true });

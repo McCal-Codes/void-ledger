@@ -28,9 +28,11 @@ export type RelicDropEntry = {
 };
 
 export type RelicDropData = {
-  version: 1;
+  /** 2: `vaulted` comes from the official drop tables when they could be read (see `sources.vaulted`). */
+  version: 2;
   fetchedAt: string;
-  sources: { relics: string; items: string };
+  /** `vaulted` names where the vaulted flags came from: the drop tables, or the relic source's own flag as a fallback. */
+  sources: { relics: string; items: string; vaulted: string };
   /** Ducat value by warframe.market slug, only for slugs that appear in a relic reward. */
   ducats: Record<string, number>;
   relics: RelicDropEntry[];

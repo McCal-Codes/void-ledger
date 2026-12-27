@@ -58,20 +58,21 @@ export async function fetchRelicPrices(): Promise<Record<string, number>> {
       invalidMessage: "Relic prices response was not valid JSON.",
     });
     
-    // Validate response is an array
-    if (!Array.isArray(data)) {
-      console.error("Invalid relic prices response: expected array");
-      return {};
+    // The route answers with the relic planner's object; `owned` lists the account's relics with their value.
+    const owned = asRecord(data).owned;
+    if (!Array.isArray(owned)) {
+      throw new Error("Relic prices response has no owned relic list.");
     }
-    
+
+    // Expected platinum per owned relic, by display name (for example "Neo H5 Intact"). Unpriced relics are left out.
     const priceRecord: Record<string, number> = {};
-    data.forEach((relic: unknown) => {
+    for (const relic of owned) {
       const relicObj = asRecord(relic);
-      if (typeof relicObj.relicName === "string" && typeof relicObj.price === 'number') {
-        priceRecord[relicObj.relicName] = relicObj.price;
+      if (typeof relicObj.name === "string" && typeof relicObj.expectedPlatinum === "number") {
+        priceRecord[relicObj.name] = relicObj.expectedPlatinum;
       }
-    });
-    
+    }
+
     return priceRecord;
   } catch (error) {
     const errorMessage = error instanceof Error && error.name === 'AbortError'
