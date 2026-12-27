@@ -27,6 +27,7 @@ Run these checks locally:
 ```bash
 npm run lint
 npm run build
+npm test
 ```
 
 If you changed live-data, account-import, or startup code, also run the smoke
