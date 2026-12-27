@@ -82,9 +82,44 @@ function ownedRelics(items: { itemType: string; name: string; quantity: number; 
   return { owned: [...quantities.values()], unresolved };
 }
 
+type RefreshMode = "drops" | "prices" | "all" | null;
+
+/**
+ * Refreshing downloads from the internet, so it only happens on a POST from this app's own pages. A page on
+ * another site can still send a simple POST to 127.0.0.1, so cross-site requests are refused.
+ */
+function isSameOriginRequest(request: NextRequest) {
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") return false;
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+  try {
+    return new URL(origin).host === request.headers.get("host");
+  } catch {
+    return false;
+  }
+}
+
+/** Read-only: GET never downloads drop data or prices beyond the daily automatic refresh. */
 export async function GET(request: NextRequest) {
+  return buildRelicPrices(request, null);
+}
+
+/** `POST /api/relic-prices?refresh=drops|prices|all` refreshes, then answers like GET. */
+export async function POST(request: NextRequest) {
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ error: "Cross-site refresh requests are refused." }, { status: 403 });
+  }
+  const value = request.nextUrl.searchParams.get("refresh");
+  const refresh: RefreshMode = value === "drops" || value === "prices" || value === "all" ? value : null;
+  if (!refresh) {
+    return NextResponse.json({ error: "Use refresh=drops, prices or all." }, { status: 400 });
+  }
+  return buildRelicPrices(request, refresh);
+}
+
+async function buildRelicPrices(request: NextRequest, refresh: RefreshMode) {
   const params = request.nextUrl.searchParams;
-  const refresh = params.get("refresh");
   const relicKey = params.get("relic");
   const includeOwned = params.get("owned") !== "0";
 

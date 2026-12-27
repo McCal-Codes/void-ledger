@@ -78,7 +78,11 @@ export function useRelicPlanner() {
   const runLoad = useCallback(async (refresh?: "drops" | "prices") => {
     try {
       const query = refresh ? `?refresh=${refresh}` : "";
-      const data = await fetchJson<RelicPricesResponse>(`/api/relic-prices${query}`, undefined, messages("Relic prices"));
+      const data = await fetchJson<RelicPricesResponse>(
+        `/api/relic-prices${query}`,
+        refresh ? { method: "POST" } : undefined,
+        messages("Relic prices")
+      );
       setPrices(data);
       setPricesError(null);
     } catch (error) {

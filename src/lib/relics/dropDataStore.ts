@@ -89,10 +89,14 @@ async function downloadDropData(): Promise<RelicDropData> {
  * Returns the cached drop data, downloading it when there is none, when it is older than a day, or when
  * `force` is set. A failed refresh falls back to whatever is cached and says so in `status.refreshError`.
  */
+const FORCED_REFRESH_MIN_AGE_MS = 10 * 60 * 1000;
+
 export async function loadRelicDropData({ force = false }: { force?: boolean } = {}): Promise<LoadedDropData> {
   const cached = await readDropDataCache();
   const cachedAgeMs = cached ? (ageSecondsFrom(cached.fetchedAt) ?? Number.POSITIVE_INFINITY) * 1000 : null;
-  const needsRefresh = force || cached === null || (cachedAgeMs !== null && cachedAgeMs > DROP_DATA_MAX_AGE_MS);
+  // A forced download is skipped when the cache is younger than ten minutes: the data changes a few times a year.
+  const forcedTooSoon = force && cachedAgeMs !== null && cachedAgeMs < FORCED_REFRESH_MIN_AGE_MS;
+  const needsRefresh = (force && !forcedTooSoon) || cached === null || (cachedAgeMs !== null && cachedAgeMs > DROP_DATA_MAX_AGE_MS);
   const backingOff = !force && lastFailure !== null && Date.now() - lastFailure.at < RETRY_AFTER_FAILURE_MS;
 
   if (needsRefresh && !backingOff) {

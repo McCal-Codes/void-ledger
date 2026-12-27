@@ -105,8 +105,8 @@ The package excludes `.void-ledger`, `.next`, `node_modules`, local agent/toolin
 - Account snapshot status/restore: `GET/POST/DELETE /api/overwolf/inventory`
 - Live world state: `GET /api/world-state`
 - Active fissures: `GET /api/fissures`
-- Relic drop tables and expected value: `GET /api/relic-prices` (owned relics; add `?relic=<name or game path>` for one relic, `?refresh=drops|prices|all` to refresh). Drop data is cached in `.void-ledger/relic-drop-data.json` and refreshed daily.
-- Relic watcher: `GET /api/relic-watch` reads only the last 256 KB of `%LOCALAPPDATA%\Warframe\EE.log` (read-only) and returns parsed fields only. Set `VOID_LEDGER_EE_LOG` to another path, for example a Proton prefix.
+- Relic drop tables and expected value: `GET /api/relic-prices` (owned relics; add `?relic=<name or game path>` for one relic, `POST /api/relic-prices?refresh=drops|prices|all` to refresh; refresh is POST-only and refuses cross-site requests). Drop data is cached in `.void-ledger/relic-drop-data.json` and refreshed daily.
+- Relic watcher: `GET /api/relic-watch` reads only the last 4 MB of `%LOCALAPPDATA%\Warframe\EE.log` (read-only) and returns parsed fields only. Set `VOID_LEDGER_EE_LOG` to another path, for example a Proton prefix.
 - Baro status: `GET /api/baro`
 - Baro recommendation sheet: `GET /api/baro-compendium`
 - Prime-part analysis and market data: `GET /api/prime-parts?market=1`
