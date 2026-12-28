@@ -5,6 +5,7 @@ import { CheckCheck, RefreshCw } from "lucide-react";
 import { fetchJson } from "@/lib/http/json";
 import type { AccountInventoryStatus } from "@/types/account";
 import type { WishlistItem } from "@/types/baro";
+import { formatAge } from "@/lib/format/age";
 
 type Props = {
   wishlist: WishlistItem[];
@@ -14,13 +15,6 @@ type Props = {
 
 function normalizeMatchName(value: string) {
   return value.replace(/[^a-z0-9]+/gi, "").toLowerCase();
-}
-
-function formatAge(seconds?: number | null) {
-  if (seconds === null || seconds === undefined) return "Waiting";
-  if (seconds < 60) return `${seconds}s ago`;
-  if (seconds < 3600) return `${Math.round(seconds / 60)}m ago`;
-  return `${Math.round(seconds / 3600)}h ago`;
 }
 
 export function AccountWishlistSyncPanel({ wishlist, onUpdateItem, initialStatus }: Props) {

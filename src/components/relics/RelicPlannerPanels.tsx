@@ -2,6 +2,7 @@
 
 import { Clock, Database, FileText, Swords } from "lucide-react";
 import type { ReactNode } from "react";
+import { formatAgeFrom } from "@/lib/format/age";
 import { buildCrackNow, formatTimeLeft } from "@/lib/relics/crackNow";
 import type { RelicValue, RewardValue } from "@/lib/relics/types";
 import type { useRelicPlanner } from "@/lib/relics/useRelicPlanner";
@@ -11,16 +12,6 @@ type Planner = ReturnType<typeof useRelicPlanner>;
 const NUM = "tabular-nums";
 const BUTTON =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm text-zinc-100 transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-60";
-
-export function formatAgeFrom(iso: string | null | undefined, now: number) {
-  const ms = iso ? new Date(iso).getTime() : Number.NaN;
-  if (!Number.isFinite(ms)) return "unknown";
-  const seconds = Math.max(0, Math.round((now - ms) / 1000));
-  if (seconds < 60) return `${seconds}s ago`;
-  if (seconds < 3600) return `${Math.round(seconds / 60)}m ago`;
-  if (seconds < 86400) return `${Math.round(seconds / 3600)}h ago`;
-  return `${Math.round(seconds / 86400)}d ago`;
-}
 
 export function formatPlat(value: number | null) {
   return value === null ? "No price" : `${value.toLocaleString(undefined, { maximumFractionDigits: 1 })}p`;

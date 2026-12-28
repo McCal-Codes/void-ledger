@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { CountdownCard } from "@/components/dashboard/CountdownCard";
+import { ResetTimersCard } from "@/components/dashboard/ResetTimersCard";
 import { ResourceGapCard } from "@/components/dashboard/ResourceGapCard";
 import { FarmingEstimateCard } from "@/components/dashboard/FarmingEstimateCard";
 import { BestFissureCard } from "@/components/dashboard/BestFissureCard";
@@ -17,11 +17,17 @@ import { loadRealData } from "@/lib/data/dataService";
 import { fetchJson } from "@/lib/http/json";
 import { buildBalancedDucatPlan } from "@/lib/inventory/ducatOptimizer";
 import { buildPrimePartsFromAccount } from "@/lib/inventory/primeParts";
+import { useBaroVisit } from "@/lib/baro/useBaroVisit";
+import { baroDeadline, readBaroWindow } from "@/lib/time/resets";
+import { useMinuteClock } from "@/lib/time/useMinuteClock";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import type { PrimePartAnalysis } from "@/types/primePartAnalysis";
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export default function DashboardPage() {
-  const [currentTime, setCurrentTime] = useState(new Date());
+  const currentTime = useMinuteClock();
+  const baroVisit = useBaroVisit();
   const [primePartAnalysis, setPrimePartAnalysis] = useState<PrimePartAnalysis | null>(null);
   const [primePartAnalysisError, setPrimePartAnalysisError] = useState<string | null>(null);
   const [healthRefreshKey, setHealthRefreshKey] = useState(0);
@@ -61,11 +67,6 @@ export default function DashboardPage() {
     };
   }, [primePartsRefreshKey]);
 
-  useEffect(() => {
-    const interval = setInterval(() => setCurrentTime(new Date()), 60000);
-    return () => clearInterval(interval);
-  }, []);
-
   const accountPrimeParts = useMemo(() => {
     const accountItems =
       primePartAnalysis?.accountStatus.hasSnapshot && !primePartAnalysis.accountStatus.isSimulated
@@ -95,12 +96,18 @@ export default function DashboardPage() {
     );
   const ducatGapForPlanning = Math.max(0, remainingDucats);
 
-  const daysRemaining = Math.max(
-    0,
-    (settings.relayCloseDate.getTime() - currentTime.getTime()) / (1000 * 60 * 60 * 24)
+  // The ducat plan works toward Baro: his arrival while he is away, his departure while he is here.
+  const baroWindow = useMemo(
+    () =>
+      currentTime ? readBaroWindow(baroVisit?.activation, baroVisit?.expiry, currentTime) : ({ state: "unknown" } as const),
+    [baroVisit?.activation, baroVisit?.expiry, currentTime]
   );
+  const deadline = baroDeadline(baroWindow);
+  const daysRemaining =
+    deadline && currentTime ? Math.max(0, (deadline.getTime() - currentTime.getTime()) / DAY_MS) : 0;
+  const deadlineLabel =
+    baroWindow.state === "away" ? "Days Until Baro" : baroWindow.state === "here" ? "Days Until Baro Leaves" : "Days Left";
 
-  const isRelayEnded = settings.relayCloseDate.getTime() < currentTime.getTime();
   const shouldShowPortableSetup =
     Boolean(primePartAnalysis) &&
     !primePartAnalysis?.accountStatus.hasSnapshot &&
@@ -142,10 +149,7 @@ export default function DashboardPage() {
         <div className="mb-8 flex justify-between items-center">
           <div>
             <h2 className="text-3xl font-bold text-white mb-2">Dashboard</h2>
-            <p className="text-zinc-400">TennoCon Baro Ki&apos;Teer Preparation</p>
-            {isRelayEnded && (
-              <p className="text-red-400 text-sm mt-1">⚠️ Relay has ended</p>
-            )}
+            <p className="text-zinc-400">Relics, farming and Baro planning</p>
             {primePartAnalysisError && (
               <p className="text-yellow-400 text-sm mt-1">{primePartAnalysisError}</p>
             )}
@@ -172,10 +176,7 @@ export default function DashboardPage() {
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <CountdownCard
-            relayOpenDate={settings.relayOpenDate}
-            relayCloseDate={settings.relayCloseDate}
-          />
+          <ResetTimersCard now={currentTime} baro={baroWindow} baroLocation={baroVisit?.location} />
           <ResourceGapCard
             currentDucats={settings.currentDucats}
             currentCredits={settings.currentCredits}
@@ -186,7 +187,8 @@ export default function DashboardPage() {
           />
           <FarmingEstimateCard
             ducatGap={ducatGapForPlanning}
-            daysRemaining={daysRemaining}
+            daysRemaining={deadline ? daysRemaining : null}
+            deadlineLabel={deadlineLabel}
             averageMinutesPerRun={settings.averageMinutesPerRun}
             expectedDucatsPerRun={settings.expectedDucatsPerRun}
           />
@@ -248,9 +250,9 @@ export default function DashboardPage() {
               </p>
             </div>
             <div>
-              <p className="text-zinc-500 text-sm">Days Left</p>
+              <p className="text-zinc-500 text-sm">{deadlineLabel}</p>
               <p className="text-2xl font-bold text-purple-400">
-                {Math.ceil(daysRemaining)}
+                {deadline ? Math.ceil(daysRemaining) : "-"}
               </p>
             </div>
           </div>

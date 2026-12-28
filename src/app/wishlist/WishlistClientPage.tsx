@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { AccountWishlistSyncPanel } from "@/components/wishlist/AccountWishlistSyncPanel";
 import { BaroMatchPanel } from "@/components/wishlist/BaroMatchPanel";
 import { WishlistAddForm } from "@/components/wishlist/WishlistAddForm";
@@ -12,7 +12,7 @@ import { loadRealData } from "@/lib/data/dataService";
 import { readJsonResponse } from "@/lib/http/json";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import type { AccountInventoryStatus } from "@/types/account";
-import type { BaroVisitStatus } from "@/types/baro";
+import { useBaroVisit } from "@/lib/baro/useBaroVisit";
 
 const BARO_CATALOG_ASSET_VERSION = 2;
 
@@ -35,57 +35,13 @@ export default function WishlistClientPage({
     error,
   } = useStore();
 
-  const [baroVisitStatus, setBaroVisitStatus] = useState<BaroVisitStatus | null>(null);
+  const baroVisitStatus = useBaroVisit();
   const needsCatalogRefresh =
     baroCatalog.length === 0 ||
     baroCatalog.some((item) => item.assetVersion !== BARO_CATALOG_ASSET_VERSION);
 
   useEffect(() => {
     loadRealData();
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadBaroVisitStatus() {
-      try {
-        const response = await fetch("/api/baro");
-        if (!response.ok) return;
-        const data = await readJsonResponse<{
-          activation?: string;
-          expiry?: string;
-          location?: string;
-          character?: string;
-          inventory?: unknown[];
-        }>(response, {
-          emptyMessage: "Baro status response was empty.",
-          invalidMessage: "Baro status response was not valid JSON.",
-        });
-        if (cancelled) return;
-
-        const activationMs = data.activation ? new Date(data.activation).getTime() : Number.NaN;
-        const expiryMs = data.expiry ? new Date(data.expiry).getTime() : Number.NaN;
-        const now = Date.now();
-
-        setBaroVisitStatus({
-          activation: data.activation,
-          expiry: data.expiry,
-          location: data.location,
-          character: data.character,
-          inventoryCount: Array.isArray(data.inventory) ? data.inventory.length : 0,
-          isActive: Number.isFinite(activationMs) && Number.isFinite(expiryMs) && now >= activationMs && now <= expiryMs,
-          fetchedAt: new Date().toISOString(),
-        });
-      } catch {
-        // Wishlist still works without visit metadata.
-      }
-    }
-
-    void loadBaroVisitStatus();
-
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   useEffect(() => {

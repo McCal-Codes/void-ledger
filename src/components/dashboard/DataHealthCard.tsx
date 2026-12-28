@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Activity, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { fetchJson } from "@/lib/http/json";
 import type { DataHealthResponse, HealthCheckStatus } from "@/types/health";
+import { formatAge } from "@/lib/format/age";
 
 const STATUS_TONE: Record<HealthCheckStatus, string> = {
   healthy: "text-green-300",
@@ -20,12 +21,8 @@ function formatOverall(value?: DataHealthResponse["overall"]) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-function formatAge(seconds?: number | null) {
-  if (seconds === null || seconds === undefined) return "not checked";
-  if (seconds < 60) return `${seconds}s`;
-  if (seconds < 3600) return `${Math.round(seconds / 60)}m`;
-  if (seconds < 86400) return `${Math.round(seconds / 3600)}h`;
-  return `${Math.round(seconds / 86400)}d`;
+function formatAgeLabel(seconds?: number | null) {
+  return formatAge(seconds, { missing: "not checked", ago: false });
 }
 
 export function DataHealthCard({ refreshKey = 0 }: { refreshKey?: number }) {
@@ -50,7 +47,7 @@ export function DataHealthCard({ refreshKey = 0 }: { refreshKey?: number }) {
           : null;
         if (!cancelled) {
           setHealth(body);
-          setCheckedAgeLabel(formatAge(ageSeconds));
+          setCheckedAgeLabel(formatAgeLabel(ageSeconds));
         }
       } catch (healthError) {
         if (!cancelled) {

@@ -1,9 +1,12 @@
 import { Clock, Target } from "lucide-react";
 import { memo } from "react";
+import { calculateTimeEstimate } from "@/lib/math/timeEstimator";
 
 interface FarmingEstimateCardProps {
   ducatGap: number;
-  daysRemaining: number;
+  /** Days until the plan's deadline, or null when no deadline is known. */
+  daysRemaining: number | null;
+  deadlineLabel: string;
   averageMinutesPerRun: number;
   expectedDucatsPerRun: number;
 }
@@ -11,15 +14,16 @@ interface FarmingEstimateCardProps {
 export const FarmingEstimateCard = memo(function FarmingEstimateCard({
   ducatGap,
   daysRemaining,
+  deadlineLabel,
   averageMinutesPerRun,
   expectedDucatsPerRun,
 }: FarmingEstimateCardProps) {
-  const safeDucatGap = Math.max(0, ducatGap);
-  const safeExpectedDucatsPerRun = Math.max(0, expectedDucatsPerRun);
-  const safeDaysRemaining = Math.max(0, daysRemaining);
-  const runsNeeded = safeExpectedDucatsPerRun > 0 ? safeDucatGap / safeExpectedDucatsPerRun : 0;
-  const hoursNeeded = (runsNeeded * averageMinutesPerRun) / 60;
-  const dailyDucatTarget = safeDaysRemaining > 0 ? safeDucatGap / safeDaysRemaining : safeDucatGap;
+  const { runsNeeded, hoursNeeded, dailyDucatTarget } = calculateTimeEstimate(
+    ducatGap,
+    daysRemaining ?? 0,
+    averageMinutesPerRun,
+    expectedDucatsPerRun
+  );
 
   return (
     <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-6" role="region" aria-label="Farming time estimates">
@@ -52,8 +56,8 @@ export const FarmingEstimateCard = memo(function FarmingEstimateCard({
             </span>
           </div>
           <div className="flex justify-between text-sm">
-            <span className="text-zinc-500">Days Remaining</span>
-            <span className="text-white font-mono">{Math.ceil(daysRemaining)}</span>
+            <span className="text-zinc-500">{deadlineLabel}</span>
+            <span className="text-white font-mono">{daysRemaining === null ? "-" : Math.ceil(daysRemaining)}</span>
           </div>
         </div>
       </div>

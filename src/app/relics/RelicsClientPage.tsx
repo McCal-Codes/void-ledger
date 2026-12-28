@@ -10,6 +10,7 @@ import { fetchJson } from "@/lib/http/json";
 import { useRelicPlanner } from "@/lib/relics/useRelicPlanner";
 import type { AccountInventoryItem, AccountInventoryStatus } from "@/types/account";
 import type { Relic } from "@/types/relic";
+import { formatAge } from "@/lib/format/age";
 
 const ERAS: Relic["era"][] = ["Lith", "Meso", "Neo", "Axi", "Requiem"];
 const REFINEMENTS: Relic["refinement"][] = ["Intact", "Exceptional", "Flawless", "Radiant"];
@@ -240,13 +241,6 @@ function parseRelicName(name: string): Pick<Relic, "era" | "refinement"> {
     : "Intact";
 
   return { era: parsedEra, refinement: parsedRefinement };
-}
-
-function formatAge(seconds?: number | null) {
-  if (seconds === null || seconds === undefined) return "Waiting";
-  if (seconds < 60) return `${seconds}s ago`;
-  if (seconds < 3600) return `${Math.round(seconds / 60)}m ago`;
-  return `${Math.round(seconds / 3600)}h ago`;
 }
 
 function Metric({

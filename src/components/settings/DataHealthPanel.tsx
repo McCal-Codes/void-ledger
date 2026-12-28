@@ -5,6 +5,7 @@ import { Activity, ShieldCheck, Trash2 } from "lucide-react";
 import { SourceActionControls, type SourceActionId } from "@/components/data/SourceActionControls";
 import { fetchJson, readResponseError } from "@/lib/http/json";
 import type { DataHealthResponse, HealthCheck, HealthCheckStatus } from "@/types/health";
+import { formatAge } from "@/lib/format/age";
 
 type ActionState = {
   label: string;
@@ -34,14 +35,6 @@ function formatStatus(value: HealthCheckStatus) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-function formatAge(seconds?: number | null) {
-  if (seconds === null || seconds === undefined) return "Not checked";
-  if (seconds < 60) return `${seconds}s ago`;
-  if (seconds < 3600) return `${Math.round(seconds / 60)}m ago`;
-  if (seconds < 86400) return `${Math.round(seconds / 3600)}h ago`;
-  return `${Math.round(seconds / 86400)}d ago`;
-}
-
 function formatValue(value: string | number | boolean | null | undefined) {
   if (value === null || value === undefined || value === "") return null;
   if (typeof value === "number") return value.toLocaleString();
@@ -67,7 +60,7 @@ function HealthCheckCard({ check }: { check: HealthCheck }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h4 className="font-semibold text-white">{check.label}</h4>
-          <p className="mt-1 text-xs text-zinc-500">{formatAge(check.ageSeconds)}</p>
+          <p className="mt-1 text-xs text-zinc-500">{formatAgeLabel(check.ageSeconds)}</p>
         </div>
         <HealthBadge status={check.status} />
       </div>
@@ -96,6 +89,10 @@ async function fetchHealthData() {
     emptyMessage: "Health check response was empty.",
     invalidMessage: "Health check response was not valid JSON.",
   });
+}
+
+function formatAgeLabel(seconds?: number | null) {
+  return formatAge(seconds, { missing: "Not checked" });
 }
 
 export function DataHealthPanel({

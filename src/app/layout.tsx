@@ -14,13 +14,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Void Ledger - TennoCon Baro Preparation",
-  description: "Plan your TennoCon Baro Ki'Teer shopping with ducat tracking, relic farming estimates, and Prime part valuation",
-  keywords: ["Warframe", "TennoCon", "Baro", "Ducats", "Relics", "Prime"],
+  title: "Void Ledger - Warframe Relic Planner",
+  description:
+    "Plan Void Relic runs, Prime part ducats and Baro Ki'Teer visits from your own Warframe inventory, with live fissures and market prices",
+  keywords: ["Warframe", "Void Relics", "Relics", "Prime", "Ducats", "Baro", "Fissures"],
   authors: [{ name: "McCal-Codes", url: "https://github.com/McCal-Codes" }],
   openGraph: {
-    title: "Void Ledger - TennoCon Baro Preparation",
-    description: "Plan your TennoCon Baro Ki'Teer shopping",
+    title: "Void Ledger - Warframe Relic Planner",
+    description: "Plan Void Relic runs, Prime part ducats and Baro Ki'Teer visits",
     type: "website",
   },
 };

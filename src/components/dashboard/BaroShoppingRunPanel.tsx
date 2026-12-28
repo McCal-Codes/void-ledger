@@ -5,6 +5,7 @@ import { Coins, Gem, PackageCheck, ShieldCheck, ShoppingBag } from "lucide-react
 import type { AccountInventoryItem, AccountInventoryStatus } from "@/types/account";
 import type { WishlistItem } from "@/types/baro";
 import type { BalancedDucatPlan } from "@/lib/inventory/ducatOptimizer";
+import { formatAge } from "@/lib/format/age";
 import type { PrimePart } from "@/types/market";
 import type { PrimePartMarketStatus } from "@/types/primePartAnalysis";
 
@@ -132,7 +133,7 @@ export function BaroShoppingRunPanel({
   const currentCreditGap = Math.max(0, openWishlistCredits - currentCredits);
   const accountFreshness =
     accountStatus?.hasSnapshot && !accountStatus.isSimulated
-      ? `${accountStatus.ageSeconds ?? "unknown"}s old`
+      ? formatAge(accountStatus.ageSeconds, { missing: "age unknown" })
       : "waiting";
   const marketAttention = marketStatus?.retryableIssues ?? marketStatus?.failed ?? 0;
 

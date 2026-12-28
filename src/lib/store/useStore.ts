@@ -7,8 +7,8 @@ import { Settings } from "@/types/settings";
 import { Fissure } from "@/types/fissure";
 import { BaroItem } from "@/types/baro";
 
-const DEFAULT_RELAY_OPEN_DATE = new Date("2026-07-11T11:00:00-04:00");
-const DEFAULT_RELAY_CLOSE_DATE = new Date("2026-07-18T11:00:00-04:00");
+// Settings from the TennoCon 2026 version. Stored copies still carry them, so they are dropped on load.
+export const RETIRED_SETTINGS = ["relayOpenDate", "relayCloseDate"];
 const MINUTE_MS = 60 * 1000;
 const SEEDED_WISHLIST_ITEMS = new Map([
   ["1", "Primed Flow"],
@@ -87,14 +87,9 @@ const customStorage = {
             data.state.settings.accountDataSource === "overwolf"
               ? data.state.settings.accountDataSource
               : "manual";
-          data.state.settings.relayOpenDate = toDate(
-            data.state.settings.relayOpenDate,
-            DEFAULT_RELAY_OPEN_DATE
-          );
-          data.state.settings.relayCloseDate = toDate(
-            data.state.settings.relayCloseDate,
-            DEFAULT_RELAY_CLOSE_DATE
-          );
+          for (const key of RETIRED_SETTINGS) {
+            delete data.state.settings[key];
+          }
         }
         if (data.state.lastDataFetch) {
           const date = toDate(data.state.lastDataFetch, new Date());
@@ -225,8 +220,6 @@ export const useStore = create<StoreState>()(
         burnThreshold: 0.10,
         platToDucatConversion: 10,
         undercutBuffer: 1,
-        relayOpenDate: DEFAULT_RELAY_OPEN_DATE,
-        relayCloseDate: DEFAULT_RELAY_CLOSE_DATE,
       },
 
       updateSettings: (newSettings) =>

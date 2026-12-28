@@ -4,7 +4,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.18-brightgreen)](package.json)
 
-Void Ledger is a local-first Warframe planning app for TennoCon Baro preparation. It combines wishlist planning, live fissures, Baro status, Prime-part ducat decisions, market pricing, and account inventory snapshots from local sources.
+Void Ledger is a local-first Warframe planner built around Void Relics. It reads your own inventory from AlecaFrame and combines relic planning with live fissures, Prime-part ducat and platinum decisions, market prices, and a wishlist for Baro Ki'Teer's visits. The dashboard counts down to the daily reset (00:00 UTC), the weekly reset (Monday 00:00 UTC) and Baro's next arrival or departure, and the ducat plan works toward his visit.
 
 Void Ledger is **not** a hosted account service. Each copy runs on your Windows machine, stores planning state in your browser (`localStorage`), and stores imported account snapshots under the local `.void-ledger` folder (gitignored, never uploaded).
 

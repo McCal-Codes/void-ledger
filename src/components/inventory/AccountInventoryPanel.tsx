@@ -6,15 +6,9 @@ import { Database, RefreshCw, Search } from "lucide-react";
 import { ItemAssetIcon } from "@/components/inventory/ItemAssetIcon";
 import { fetchJson } from "@/lib/http/json";
 import type { AccountInventoryStatus } from "@/types/account";
+import { formatAge } from "@/lib/format/age";
 
 const CATEGORY_OPTIONS = ["All", "Relic", "Prime Part", "Mod", "Resource", "Weapon", "Warframe", "Cosmetic", "Other"];
-
-function formatAge(seconds?: number | null) {
-  if (seconds === null || seconds === undefined) return "Waiting";
-  if (seconds < 60) return `${seconds}s ago`;
-  if (seconds < 3600) return `${Math.round(seconds / 60)}m ago`;
-  return `${Math.round(seconds / 3600)}h ago`;
-}
 
 function formatNumber(value?: number) {
   return (value ?? 0).toLocaleString();
