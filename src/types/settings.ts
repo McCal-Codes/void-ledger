@@ -10,6 +10,4 @@ export type Settings = {
   burnThreshold: number;
   platToDucatConversion: number;
   undercutBuffer: number;
-  relayOpenDate: Date;
-  relayCloseDate: Date;
 };

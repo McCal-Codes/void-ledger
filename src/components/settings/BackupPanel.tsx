@@ -4,7 +4,7 @@ import type { ChangeEvent } from "react";
 import { useRef, useState } from "react";
 import { Database, DownloadCloud, FileJson, RotateCcw, Upload } from "lucide-react";
 import { fetchJson } from "@/lib/http/json";
-import { useStore } from "@/lib/store/useStore";
+import { RETIRED_SETTINGS, useStore } from "@/lib/store/useStore";
 import type { AccountInventoryStatus } from "@/types/account";
 import type { BaroItem, WishlistItem } from "@/types/baro";
 import type { PrimePart } from "@/types/market";
@@ -18,10 +18,7 @@ type BackupStatus = {
   message: string;
 };
 
-type BackupSettings = Partial<Omit<Settings, "relayOpenDate" | "relayCloseDate">> & {
-  relayOpenDate?: string | Date;
-  relayCloseDate?: string | Date;
-};
+type BackupSettings = Partial<Settings> & Record<string, unknown>;
 
 type BackupPrimePart = Omit<PrimePart, "lastPriceUpdate"> & {
   lastPriceUpdate: string | Date | null;
@@ -91,8 +88,8 @@ function isAccountDataSource(value: unknown): value is Settings["accountDataSour
   return value === "manual" || value === "alecaframe" || value === "overwolf";
 }
 
-function reviveSettings(value: BackupSettings, currentSettings: Settings): Partial<Settings> {
-  const nextSettings: Partial<Settings> = { ...value } as Partial<Settings>;
+function reviveSettings(value: BackupSettings): Partial<Settings> {
+  const nextSettings: BackupSettings = { ...value };
 
   if (!isPlatform(nextSettings.platform)) {
     delete nextSettings.platform;
@@ -102,8 +99,10 @@ function reviveSettings(value: BackupSettings, currentSettings: Settings): Parti
     delete nextSettings.accountDataSource;
   }
 
-  nextSettings.relayOpenDate = toDate(value.relayOpenDate, currentSettings.relayOpenDate);
-  nextSettings.relayCloseDate = toDate(value.relayCloseDate, currentSettings.relayCloseDate);
+  // Older backups still carry the TennoCon relay dates.
+  for (const key of RETIRED_SETTINGS) {
+    delete nextSettings[key];
+  }
 
   return nextSettings;
 }
@@ -263,7 +262,7 @@ export function BackupPanel({ onAccountStatusRefresh }: BackupPanelProps) {
       const restoredSections: string[] = [];
 
       if (isRecord(backup.localState.settings)) {
-        updateSettings(reviveSettings(backup.localState.settings as BackupSettings, settings));
+        updateSettings(reviveSettings(backup.localState.settings as BackupSettings));
         restoredSections.push("settings");
       }
 

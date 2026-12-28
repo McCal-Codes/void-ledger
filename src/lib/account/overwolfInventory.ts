@@ -297,45 +297,57 @@ function mergeItem(items: Map<string, AccountInventoryItem>, item: AccountInvent
   existing.quantity += item.quantity;
 }
 
-function assignCurrency(
-  resources: AccountInventoryResources,
-  key: string,
-  value: unknown,
-  currentPath: string
-) {
-  const numericValue = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
-  if (!Number.isFinite(numericValue)) return;
+type CurrencyField = keyof AccountInventoryResources;
+type CurrencyRanks = Map<CurrencyField, number>;
 
-  const normalizedKey = key.toLowerCase();
-  const normalizedPath = currentPath.toLowerCase();
+// Warframe's own inventory record holds every currency at its top level, beside RegularCredits.
+// Other branches (the last mission's rewards, gifts, store offers) reuse the same key names for
+// unrelated amounts, so a value from that record wins over one found anywhere else.
+const ACCOUNT_RECORD_KEY = "RegularCredits";
+const ACCOUNT_RECORD_RANK = 2;
+const OTHER_RANK = 1;
 
-  if (normalizedKey === "regularcredits" || normalizedKey === "credits") {
-    resources.credits = numericValue;
-    return;
-  }
+function currencyField(key: string, currentPath: string): CurrencyField | null {
+  const normalizedKey = key.toLowerCase().replace(/[\s_]/g, "");
 
-  if (normalizedKey === "premiumcredits" || normalizedKey === "platinum") {
-    resources.platinum = numericValue;
-    return;
-  }
-
+  if (normalizedKey === "regularcredits" || normalizedKey === "credits") return "credits";
+  if (normalizedKey === "premiumcredits" || normalizedKey === "platinum") return "platinum";
   if (
     normalizedKey === "freepremiumcredits" ||
     normalizedKey === "premiumcreditsfree" ||
     normalizedKey === "freeplatinum"
   ) {
-    resources.freePlatinum = numericValue;
-    return;
+    return "freePlatinum";
   }
+  if (normalizedKey === "fusionpoints" || normalizedKey === "endo") return "endo";
+  // Warframe stores ducats as PrimeTokens. Item fields such as ducatValue are not the account's ducats.
+  if (
+    normalizedKey === "primetokens" ||
+    normalizedKey === "ducats" ||
+    normalizedKey === "orokinducats" ||
+    currentPath.toLowerCase().includes("orokinducats")
+  ) {
+    return "ducats";
+  }
+  return null;
+}
 
-  if (normalizedKey === "fusionpoints" || normalizedKey === "endo") {
-    resources.endo = numericValue;
-    return;
-  }
+function assignCurrency(
+  resources: AccountInventoryResources,
+  ranks: CurrencyRanks,
+  key: string,
+  value: unknown,
+  currentPath: string,
+  rank: number
+) {
+  const numericValue = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+  if (!Number.isFinite(numericValue)) return;
 
-  if (normalizedKey.includes("ducat") || normalizedPath.includes("orokinducats")) {
-    resources.ducats = numericValue;
-  }
+  const field = currencyField(key, currentPath);
+  if (!field || (ranks.get(field) ?? 0) > rank) return;
+
+  resources[field] = numericValue;
+  ranks.set(field, rank);
 }
 
 function shouldSkipInventoryBranch(rawPath: string) {
@@ -349,6 +361,7 @@ function walkInventory(
   rawPath: string,
   items: Map<string, AccountInventoryItem>,
   resources: AccountInventoryResources,
+  ranks: CurrencyRanks,
   depth = 0
 ) {
   if (depth > 12 || value === null || value === undefined) return;
@@ -357,14 +370,14 @@ function walkInventory(
   if (typeof value === "string") {
     const parsedValue = parseMaybeJson(value);
     if (parsedValue.parsed) {
-      walkInventory(parsedValue.value, rawPath, items, resources, depth + 1);
+      walkInventory(parsedValue.value, rawPath, items, resources, ranks, depth + 1);
     }
     return;
   }
 
   if (Array.isArray(value)) {
     value.forEach((child, index) =>
-      walkInventory(child, `${rawPath}[${index}]`, items, resources, depth + 1)
+      walkInventory(child, `${rawPath}[${index}]`, items, resources, ranks, depth + 1)
     );
     return;
   }
@@ -378,14 +391,15 @@ function walkInventory(
 
     if (parsedItem.category === "Resource") {
       const resourcePath = `${rawPath}.${parsedItem.itemType}`;
-      assignCurrency(resources, parsedItem.name, parsedItem.quantity, resourcePath);
-      assignCurrency(resources, parsedItem.itemType, parsedItem.quantity, resourcePath);
+      assignCurrency(resources, ranks, parsedItem.name, parsedItem.quantity, resourcePath, OTHER_RANK);
+      assignCurrency(resources, ranks, parsedItem.itemType, parsedItem.quantity, resourcePath, OTHER_RANK);
     }
   }
 
+  const currencyRank = ACCOUNT_RECORD_KEY in record ? ACCOUNT_RECORD_RANK : OTHER_RANK;
   for (const [key, child] of Object.entries(record)) {
-    assignCurrency(resources, key, child, `${rawPath}.${key}`);
-    walkInventory(child, `${rawPath}.${key}`, items, resources, depth + 1);
+    assignCurrency(resources, ranks, key, child, `${rawPath}.${key}`, currencyRank);
+    walkInventory(child, `${rawPath}.${key}`, items, resources, ranks, depth + 1);
   }
 }
 
@@ -409,7 +423,7 @@ export function parseOverwolfInventoryPayload(rawInventory: unknown) {
   const items = new Map<string, AccountInventoryItem>();
   const resources: AccountInventoryResources = {};
 
-  walkInventory(parsedInventory.value, "$", items, resources);
+  walkInventory(parsedInventory.value, "$", items, resources, new Map());
 
   const sortedItems = [...items.values()].sort((left, right) => {
     if (left.category !== right.category) {

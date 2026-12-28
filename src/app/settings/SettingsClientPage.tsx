@@ -13,7 +13,6 @@ import { fetchJson } from "@/lib/http/json";
 import { useStore } from "@/lib/store/useStore";
 import {
   Activity,
-  CalendarClock,
   Coins,
   CreditCard,
   Database,
@@ -58,19 +57,6 @@ function safeNumber(value: string) {
 
 function formatNumber(value?: number) {
   return (value ?? 0).toLocaleString();
-}
-
-function formatDateTimeLocal(date: Date) {
-  const pad = (value: number) => String(value).padStart(2, "0");
-
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
-    date.getHours()
-  )}:${pad(date.getMinutes())}`;
-}
-
-function parseDateTimeLocal(value: string, fallback: Date) {
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? fallback : parsed;
 }
 
 async function fetchCurrentAccountStatus() {
@@ -284,7 +270,6 @@ export default function SettingsClientPage({
                 <MenuLink href="#account" label="Account" icon={<Database className="h-4 w-4" />} />
                 <MenuLink href="#planning" label="Planning" icon={<PackageCheck className="h-4 w-4" />} />
                 <MenuLink href="#market" label="Market" icon={<CreditCard className="h-4 w-4" />} />
-                <MenuLink href="#schedule" label="Schedule" icon={<CalendarClock className="h-4 w-4" />} />
                 <MenuLink href="#integrations" label="Integrations" icon={<Link2 className="h-4 w-4" />} />
                 <MenuLink href="#backup" label="Backup" icon={<DownloadCloud className="h-4 w-4" />} />
               </nav>
@@ -404,48 +389,6 @@ export default function SettingsClientPage({
                   />
                 </SectionCard>
               </div>
-            </SettingsGroup>
-
-            <SettingsGroup id="schedule" eyebrow="Event" title="TennoCon Relay">
-              <SectionCard
-                title="Relay Dates"
-                icon={<CalendarClock className="h-5 w-5 text-blue-300" aria-hidden="true" />}
-              >
-                <div>
-                  <label htmlFor="relayOpen" className="block text-sm font-medium text-zinc-300">
-                    Relay Open Date
-                  </label>
-                  <input
-                    id="relayOpen"
-                    type="datetime-local"
-                    value={formatDateTimeLocal(settings.relayOpenDate)}
-                    onChange={(event) =>
-                      updateSettings({
-                        relayOpenDate: parseDateTimeLocal(event.target.value, settings.relayOpenDate),
-                      })
-                    }
-                    className={`${INPUT_CLASS} mt-2`}
-                    aria-label="Relay open date"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="relayClose" className="block text-sm font-medium text-zinc-300">
-                    Relay Close Date
-                  </label>
-                  <input
-                    id="relayClose"
-                    type="datetime-local"
-                    value={formatDateTimeLocal(settings.relayCloseDate)}
-                    onChange={(event) =>
-                      updateSettings({
-                        relayCloseDate: parseDateTimeLocal(event.target.value, settings.relayCloseDate),
-                      })
-                    }
-                    className={`${INPUT_CLASS} mt-2`}
-                    aria-label="Relay close date"
-                  />
-                </div>
-              </SectionCard>
             </SettingsGroup>
 
             <SettingsGroup id="integrations" eyebrow="Imports" title="External Lists">

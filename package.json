@@ -1,7 +1,7 @@
 {
   "name": "void-ledger",
   "version": "0.1.0",
-  "description": "Local-first Warframe Baro Ki'Teer planning app for Windows",
+  "description": "Local-first Warframe Void Relic and Prime planning app for Windows",
   "license": "Apache-2.0",
   "author": "McCal-Codes",
   "repository": {
@@ -15,10 +15,10 @@
   },
   "keywords": [
     "warframe",
-    "baro",
-    "tennocon",
-    "ducats",
+    "void-relics",
     "relics",
+    "baro",
+    "ducats",
     "prime",
     "alecaframe",
     "nextjs"
@@ -28,7 +28,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/relics/relics.test.ts",
+    "test": "node --test \"src/**/*.test.ts\"",
     "smoke": "node scripts/smoke-app.mjs",
     "desktop": "electron .",
     "desktop:shortcut": "electron . --create-shortcut",

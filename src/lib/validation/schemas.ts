@@ -12,8 +12,6 @@ export const settingsSchema = z.object({
   burnThreshold: z.number().min(0).max(1),
   platToDucatConversion: z.number().min(1).max(20),
   undercutBuffer: z.number().min(0).max(10),
-  relayOpenDate: z.date(),
-  relayCloseDate: z.date(),
 });
 
 export const wishlistItemSchema = z.object({

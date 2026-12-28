@@ -5,13 +5,7 @@ import { CheckCircle2, PlugZap, RefreshCw, RadioTower, Trash2 } from "lucide-rea
 import { fetchJson } from "@/lib/http/json";
 import { useStore } from "@/lib/store/useStore";
 import type { AccountInventoryStatus } from "@/types/account";
-
-function formatAge(seconds?: number | null) {
-  if (seconds === null || seconds === undefined) return "Not received";
-  if (seconds < 60) return `${seconds}s ago`;
-  if (seconds < 3600) return `${Math.round(seconds / 60)}m ago`;
-  return `${Math.round(seconds / 3600)}h ago`;
-}
+import { formatAge } from "@/lib/format/age";
 
 function StatusBadge({ active, label }: { active: boolean; label: string }) {
   return (
@@ -26,6 +20,10 @@ function StatusBadge({ active, label }: { active: boolean; label: string }) {
       {label}
     </span>
   );
+}
+
+function formatAgeLabel(seconds?: number | null) {
+  return formatAge(seconds, { missing: "Not received" });
 }
 
 export function OverwolfBridgePanel({
@@ -162,7 +160,7 @@ export function OverwolfBridgePanel({
           <dl className="mt-3 space-y-2 text-sm">
             <div className="flex justify-between gap-3">
               <dt className="text-zinc-500">Received</dt>
-              <dd className="text-zinc-200">{formatAge(status?.ageSeconds)}</dd>
+              <dd className="text-zinc-200">{formatAgeLabel(status?.ageSeconds)}</dd>
             </div>
             <div className="flex justify-between gap-3">
               <dt className="text-zinc-500">Unique Items</dt>
