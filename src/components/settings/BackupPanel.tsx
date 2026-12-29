@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { Database, DownloadCloud, FileJson, RotateCcw, Upload } from "lucide-react";
 import { fetchJson } from "@/lib/http/json";
 import { reviveChecklist, type ChecklistProgress } from "@/lib/checklist/checklist";
-import { RETIRED_SETTINGS, useStore } from "@/lib/store/useStore";
+import { RETIRED_SETTINGS, reviveWantedMods, useStore } from "@/lib/store/useStore";
 import type { AccountInventoryStatus } from "@/types/account";
 import type { BaroItem, WishlistItem } from "@/types/baro";
 import type { PrimePart } from "@/types/market";
@@ -59,6 +59,8 @@ type VoidLedgerBackup = {
     baroCatalog: BaroItem[];
     /** Missing in backups made before the checklist. */
     checklist?: ChecklistProgress;
+    /** Missing in backups made before the mod farm planner. */
+    wantedMods?: string[];
   };
   accountSnapshot: AccountBackupSnapshot | null;
 };
@@ -195,12 +197,14 @@ export function BackupPanel({ onAccountStatusRefresh }: BackupPanelProps) {
     primeParts,
     baroCatalog,
     checklist,
+    wantedMods,
     updateSettings,
     updateWishlist,
     updateRelics,
     updatePrimeParts,
     updateBaroCatalog,
     updateChecklist,
+    updateWantedMods,
   } = useStore();
   const [restoreAccountSnapshot, setRestoreAccountSnapshot] = useState(true);
   const [status, setStatus] = useState<BackupStatus>({
@@ -238,6 +242,7 @@ export function BackupPanel({ onAccountStatusRefresh }: BackupPanelProps) {
           primeParts,
           baroCatalog,
           checklist,
+          wantedMods,
         },
         accountSnapshot,
       };
@@ -300,6 +305,12 @@ export function BackupPanel({ onAccountStatusRefresh }: BackupPanelProps) {
         restoredSections.push("checklist");
       }
 
+      if (Array.isArray(backup.localState.wantedMods)) {
+        const restoredMods = reviveWantedMods(backup.localState.wantedMods);
+        updateWantedMods(restoredMods);
+        restoredSections.push(`${restoredMods.length} wanted mods`);
+      }
+
       let restoredAccount = false;
       if (
         restoreAccountSnapshot &&
@@ -352,7 +363,7 @@ export function BackupPanel({ onAccountStatusRefresh }: BackupPanelProps) {
           <div>
             <h3 className="mb-2 text-lg font-semibold text-white">JSON Backup</h3>
             <p className="max-w-2xl text-sm text-zinc-400">
-              Save wishlist, checklist, planning settings, imported item data, and the current account
+              Save wishlist, checklist, wanted mods, planning settings, imported item data, and the current account
               snapshot in one portable file.
             </p>
           </div>
