@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
-type NavHref = "/" | "/wishlist" | "/relics" | "/fissures" | "/inventory" | "/world-state" | "/settings";
+type NavHref = "/" | "/checklist" | "/wishlist" | "/relics" | "/fissures" | "/inventory" | "/world-state" | "/settings";
 
 type AppShellProps = {
   activeHref: NavHref;
@@ -14,6 +14,7 @@ type AppShellProps = {
 
 const NAV_ITEMS: Array<{ href: NavHref; label: string }> = [
   { href: "/", label: "Dashboard" },
+  { href: "/checklist", label: "Checklist" },
   { href: "/wishlist", label: "Wishlist" },
   { href: "/relics", label: "Relics" },
   { href: "/fissures", label: "Fissures" },

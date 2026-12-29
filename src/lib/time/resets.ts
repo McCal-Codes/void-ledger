@@ -12,6 +12,31 @@ export function nextWeeklyReset(now: Date): Date {
   return new Date(thisMonday + 7 * DAY_MS);
 }
 
+/** The daily reset that started the current day. */
+export function lastDailyReset(now: Date): Date {
+  return new Date(nextDailyReset(now).getTime() - DAY_MS);
+}
+
+/** The weekly reset that started the current week. */
+export function lastWeeklyReset(now: Date): Date {
+  return new Date(nextWeeklyReset(now).getTime() - 7 * DAY_MS);
+}
+
+// Sorties roll over at 17:00 UTC (16:00 UTC in northern summer). The world state's own times win;
+// this is only the fallback, and the later hour never marks a new sortie as already done.
+const SORTIE_RESET_HOUR_UTC = 17;
+
+/** The sortie rollover before now, when the world state has no sortie times. */
+export function lastSortieReset(now: Date): Date {
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), SORTIE_RESET_HOUR_UTC);
+  return new Date(today <= now.getTime() ? today : today - DAY_MS);
+}
+
+/** The sortie rollover after now, when the world state has no sortie times. */
+export function nextSortieReset(now: Date): Date {
+  return new Date(lastSortieReset(now).getTime() + DAY_MS);
+}
+
 export type BaroWindow =
   | { state: "away"; arrives: Date; leaves: Date | null }
   | { state: "here"; arrives: Date | null; leaves: Date }

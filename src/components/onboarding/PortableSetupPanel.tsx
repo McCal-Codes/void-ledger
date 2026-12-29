@@ -20,7 +20,7 @@ const SETUP_ITEMS = [
   },
   {
     title: "Move by backup",
-    description: "JSON Backup carries settings, wishlist, catalog rows, and account snapshot to another local copy.",
+    description: "JSON Backup carries settings, wishlist, checklist, catalog rows, and account snapshot to another local copy.",
     icon: FileJson,
   },
 ];

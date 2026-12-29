@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { ResetTimersCard } from "@/components/dashboard/ResetTimersCard";
+import { ChecklistCard } from "@/components/dashboard/ChecklistCard";
 import { ResourceGapCard } from "@/components/dashboard/ResourceGapCard";
 import { FarmingEstimateCard } from "@/components/dashboard/FarmingEstimateCard";
 import { BestFissureCard } from "@/components/dashboard/BestFissureCard";
@@ -177,6 +178,7 @@ export default function DashboardPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <ResetTimersCard now={currentTime} baro={baroWindow} baroLocation={baroVisit?.location} />
+          <ChecklistCard />
           <ResourceGapCard
             currentDucats={settings.currentDucats}
             currentCredits={settings.currentCredits}
