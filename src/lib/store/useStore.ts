@@ -6,6 +6,7 @@ import { PrimePart } from "@/types/market";
 import { Settings } from "@/types/settings";
 import { Fissure } from "@/types/fissure";
 import { BaroItem } from "@/types/baro";
+import { EMPTY_CHECKLIST, reviveChecklist, type ChecklistProgress } from "@/lib/checklist/checklist";
 
 // Settings from the TennoCon 2026 version. Stored copies still carry them, so they are dropped on load.
 export const RETIRED_SETTINGS = ["relayOpenDate", "relayCloseDate"];
@@ -137,6 +138,7 @@ const customStorage = {
         if (Array.isArray(data.state.baroCatalog)) {
           data.state.baroCatalog = reviveBaroItems(data.state.baroCatalog);
         }
+        data.state.checklist = reviveChecklist(data.state.checklist);
       }
       return data;
     } catch (error) {
@@ -192,6 +194,10 @@ interface StoreState {
   // Relic Prices (using plain object for serialization)
   relicPrices: Record<string, number>;
   updateRelicPrices: (relicPrices: Record<string, number>) => void;
+
+  // Daily and weekly checklist
+  checklist: ChecklistProgress;
+  updateChecklist: (update: (checklist: ChecklistProgress) => ChecklistProgress) => void;
 
   // UI State
   isLoading: boolean;
@@ -291,6 +297,10 @@ export const useStore = create<StoreState>()(
       relicPrices: {},
       updateRelicPrices: (relicPrices) => set({ relicPrices }),
 
+      // Checklist
+      checklist: EMPTY_CHECKLIST,
+      updateChecklist: (update) => set((state) => ({ checklist: update(state.checklist) })),
+
       // UI State
       isLoading: false,
       setIsLoading: (isLoading) => set({ isLoading }),
@@ -311,6 +321,7 @@ export const useStore = create<StoreState>()(
         relics: state.relics,
         primeParts: state.primeParts,
         baroCatalog: state.baroCatalog,
+        checklist: state.checklist,
       }),
     }
   )

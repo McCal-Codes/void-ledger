@@ -4,6 +4,7 @@ import type { ChangeEvent } from "react";
 import { useRef, useState } from "react";
 import { Database, DownloadCloud, FileJson, RotateCcw, Upload } from "lucide-react";
 import { fetchJson } from "@/lib/http/json";
+import { reviveChecklist, type ChecklistProgress } from "@/lib/checklist/checklist";
 import { RETIRED_SETTINGS, useStore } from "@/lib/store/useStore";
 import type { AccountInventoryStatus } from "@/types/account";
 import type { BaroItem, WishlistItem } from "@/types/baro";
@@ -56,6 +57,8 @@ type VoidLedgerBackup = {
     relics: Relic[];
     primeParts: PrimePart[];
     baroCatalog: BaroItem[];
+    /** Missing in backups made before the checklist. */
+    checklist?: ChecklistProgress;
   };
   accountSnapshot: AccountBackupSnapshot | null;
 };
@@ -191,11 +194,13 @@ export function BackupPanel({ onAccountStatusRefresh }: BackupPanelProps) {
     relics,
     primeParts,
     baroCatalog,
+    checklist,
     updateSettings,
     updateWishlist,
     updateRelics,
     updatePrimeParts,
     updateBaroCatalog,
+    updateChecklist,
   } = useStore();
   const [restoreAccountSnapshot, setRestoreAccountSnapshot] = useState(true);
   const [status, setStatus] = useState<BackupStatus>({
@@ -232,6 +237,7 @@ export function BackupPanel({ onAccountStatusRefresh }: BackupPanelProps) {
           relics,
           primeParts,
           baroCatalog,
+          checklist,
         },
         accountSnapshot,
       };
@@ -288,6 +294,12 @@ export function BackupPanel({ onAccountStatusRefresh }: BackupPanelProps) {
         restoredSections.push(`${backup.localState.baroCatalog.length} catalog rows`);
       }
 
+      if (isRecord(backup.localState.checklist)) {
+        const restoredChecklist = reviveChecklist(backup.localState.checklist);
+        updateChecklist(() => restoredChecklist);
+        restoredSections.push("checklist");
+      }
+
       let restoredAccount = false;
       if (
         restoreAccountSnapshot &&
@@ -340,7 +352,7 @@ export function BackupPanel({ onAccountStatusRefresh }: BackupPanelProps) {
           <div>
             <h3 className="mb-2 text-lg font-semibold text-white">JSON Backup</h3>
             <p className="max-w-2xl text-sm text-zinc-400">
-              Save wishlist, planning settings, imported item data, and the current account
+              Save wishlist, checklist, planning settings, imported item data, and the current account
               snapshot in one portable file.
             </p>
           </div>
