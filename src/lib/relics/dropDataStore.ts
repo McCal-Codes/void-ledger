@@ -9,8 +9,8 @@ export const DROP_DATA_PATH = path.join(DATA_DIR, "relic-drop-data.json");
 const RELICS_URL = "https://raw.githubusercontent.com/WFCD/warframe-items/master/data/json/Relics.json";
 const MARKET_ITEMS_URL = "https://api.warframe.market/v2/items";
 /** Every row of the official drop tables (missions, bounties, other rewards), parsed by WFCD. About 5 MB. */
-const DROP_TABLES_URL = "https://drops.warframestat.us/data/all.slim.json";
-const DROP_TABLES_SOURCE = "official drop tables (drops.warframestat.us)";
+export const DROP_TABLES_URL = "https://drops.warframestat.us/data/all.slim.json";
+export const DROP_TABLES_SOURCE = "official drop tables (drops.warframestat.us)";
 export const DROP_DATA_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 // warframe.market answers 403 to Node's default user agent.
 export const USER_AGENT = "VoidLedger/0.1 (local Warframe planner)";
@@ -49,7 +49,7 @@ export async function readDropDataCache(): Promise<RelicDropData | null> {
   }
 }
 
-async function fetchJsonWithTimeout<T>(url: string, headers: Record<string, string> = {}): Promise<T> {
+export async function fetchJsonWithTimeout<T>(url: string, headers: Record<string, string> = {}): Promise<T> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {

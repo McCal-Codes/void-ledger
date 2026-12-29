@@ -27,6 +27,13 @@ const SEEDED_PRIME_PART_ITEMS = new Map([
   ["4", "Fang Prime Blade"],
 ]);
 
+/** A clean list of wanted item names: strings only, trimmed, no repeats. */
+export function reviveWantedMods(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const names = value.filter((name): name is string => typeof name === "string").map((name) => name.trim());
+  return [...new Set(names.filter(Boolean))].slice(0, 40);
+}
+
 function toDate(value: unknown, fallback: Date): Date {
   const date = new Date(value as string | number | Date);
   return Number.isNaN(date.getTime()) ? fallback : date;
@@ -139,6 +146,7 @@ const customStorage = {
           data.state.baroCatalog = reviveBaroItems(data.state.baroCatalog);
         }
         data.state.checklist = reviveChecklist(data.state.checklist);
+        data.state.wantedMods = reviveWantedMods(data.state.wantedMods);
       }
       return data;
     } catch (error) {
@@ -198,6 +206,10 @@ interface StoreState {
   // Daily and weekly checklist
   checklist: ChecklistProgress;
   updateChecklist: (update: (checklist: ChecklistProgress) => ChecklistProgress) => void;
+
+  // Mod farm planner: item names from the drop tables
+  wantedMods: string[];
+  updateWantedMods: (wantedMods: string[]) => void;
 
   // UI State
   isLoading: boolean;
@@ -301,6 +313,10 @@ export const useStore = create<StoreState>()(
       checklist: EMPTY_CHECKLIST,
       updateChecklist: (update) => set((state) => ({ checklist: update(state.checklist) })),
 
+      // Mod farm planner
+      wantedMods: [],
+      updateWantedMods: (wantedMods) => set({ wantedMods: reviveWantedMods(wantedMods) }),
+
       // UI State
       isLoading: false,
       setIsLoading: (isLoading) => set({ isLoading }),
@@ -322,6 +338,7 @@ export const useStore = create<StoreState>()(
         primeParts: state.primeParts,
         baroCatalog: state.baroCatalog,
         checklist: state.checklist,
+        wantedMods: state.wantedMods,
       }),
     }
   )
